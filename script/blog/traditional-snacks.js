@@ -111,9 +111,4 @@ document.addEventListener('click', event => {
   }
 });
 
-let savedLanguage = 'en';
-try {
-  savedLanguage = localStorage.getItem('dodle-language') || 'en';
-} catch {}
-
-applySnacksLanguage(savedLanguage);
+applySnacksLanguage(window.dodleLanguage());

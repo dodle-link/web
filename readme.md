@@ -17,9 +17,12 @@ served from this repository and does not load browser assets from
 ## Features
 
 - Clean responsive layout for desktop and mobile
-- Dark mode enabled by default
-- Light mode preference persisted in `localStorage`
-- Seven interface languages with a locally stored language preference
+- Follows the system colour scheme on the first visit (dark when there is no preference); the chosen theme is persisted in `localStorage`
+- Seven interface languages; the first visit uses the browser language and a chosen language is stored locally
+- Search settings for the search engine (Google, DuckDuckGo, Brave Search, Bing), opening results in a new or the same tab, and opt-in recent searches
+- Keyboard shortcuts: `/` focuses the search field and `Esc` clears it
+- Installable with a network-first service worker (`sw.js`) that serves the cached shell when offline
+- A shared theme toggle and footer navigation across secondary pages, and a localized `404.html`
 - Search operator controls and interpretation of supported natural-language queries
 - An "I'm Feeling Curious" shortcut that fills the search field with a localized prompt, drawing topic-and-pattern combinations without replacement until each language's set is exhausted
 - Search results open in a new tab

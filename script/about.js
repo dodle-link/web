@@ -84,9 +84,4 @@ function applyAboutLanguage(language, savePreference = false) {
 
 window.initLanguageMenu(languageToggle, languageMenu, languageOptions, language => applyAboutLanguage(language, true));
 
-let savedLanguage = 'en';
-try {
-  savedLanguage = localStorage.getItem('dodle-language') || 'en';
-} catch {}
-
-applyAboutLanguage(savedLanguage);
+applyAboutLanguage(window.dodleLanguage());

@@ -21,6 +21,10 @@
     <header class="topbar">
       <a class="brand" href="index.html">dodle</a>
       <nav class="nav-links" aria-label="Primary navigation" data-i18n-aria="navLabel">
+        <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="true" data-chrome-theme>
+          <span class="theme-toggle-icon theme-toggle-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></span>
+          <span class="theme-toggle-icon theme-toggle-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 15.5A9 9 0 0 1 8.5 3.6 9 9 0 1 0 20.4 15.5Z"></path></svg></span>
+        </button>
         <a href="index.html" data-i18n="home">Home</a>
         <div class="language-switcher">
           <button class="language-toggle" type="button" aria-haspopup="listbox" aria-controls="language-menu" aria-expanded="false" aria-label="Choose language">English</button>
@@ -39,15 +43,17 @@
 
     <main class="privacy-content">
       <h1 data-i18n="heading">Privacy</h1>
-      <p class="privacy-updated"><span data-i18n="updated">Last updated:</span> 2026-11-24</p>
+      <p class="privacy-updated"><span data-i18n="updated">Last updated:</span> 2026-11-30</p>
       <p data-i18n="intro">Dodle is a static search homepage. You do not need an account to use it. This page explains what happens when you visit Dodle and use its search features.</p>
 
       <h2 data-i18n="searchHeading">Searches</h2>
       <p><span data-i18n="searchBefore">When you submit a search, Dodle sends your query to Google Search. The query is included in the request to Google, which may also receive information such as your IP address, browser details, and cookies according to your browser settings. Google handles that information under its own </span><a href="https://policies.google.com/privacy" data-i18n="googlePrivacy">privacy policy</a>.</p>
+      <p data-i18n="searchChoice">Google is the default search engine. If you choose DuckDuckGo, Brave Search, or Bing in the search settings, your query is sent to that service instead, and it handles your information under its own privacy policy.</p>
 
       <h2 data-i18n="storageHeading">Browser storage and interaction</h2>
       <p data-i18n="storage1">Dodle stores your theme preference, language preference, and Noe model in your browser's local storage. The page also processes pointer, keyboard, scroll, touch, and focus activity in your browser to run the Noe experience. These interaction signals are not sent to a Dodle server by the site code.</p>
       <p data-i18n="storageNoe">You can turn Noe off on the homepage. Dodle saves that choice locally and stops processing activity for Noe; turning it off does not delete an existing model.</p>
+      <p data-i18n="storageSettings">Your search engine, new-tab, and Noe choices are also stored locally. If you turn on recent searches in the search settings, Dodle keeps up to eight of your latest queries on this device so the browser can suggest them; this is off by default and can be cleared at any time.</p>
       <p data-i18n="storage2">This information is stored on your device, not in a Dodle account. You can remove it by clearing this site's data in your browser. Clearing it also resets saved preferences.</p>
 
       <h2 data-i18n="thirdHeading">Third-party services</h2>
@@ -62,9 +68,10 @@
 
     <footer class="footer">
       <span>© dodle</span>
-      <div class="footer-links"><a href="privacy.html" aria-current="page" data-i18n="footerPrivacy">Privacy</a><a href="index.html" data-i18n="home">Home</a></div>
+      <div class="footer-links"><a href="privacy.html" aria-current="page" data-i18n="footerPrivacy">Privacy</a><a href="about.html" data-chrome-label="about">About</a><a href="blog/" data-chrome-label="blog">Blog</a><a href="index.html" data-i18n="home">Home</a></div>
     </footer>
     <script src="script/language-menu.js"></script>
     <script src="script/privacy.js"></script>
+    <script src="script/chrome.js"></script>
   </body>
 </html>

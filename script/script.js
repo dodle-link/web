@@ -19,7 +19,22 @@ const languageControlLabels = {
   ko: '언어 선택', fr: 'Choisir la langue', de: 'Sprache auswählen'
 };
 
-document.documentElement.classList.toggle('dark', readPreference('dodle-theme', 'dark') !== 'light');
+const searchEngines = {
+  google: 'https://www.google.com/search',
+  duckduckgo: 'https://duckduckgo.com/',
+  brave: 'https://search.brave.com/search',
+  bing: 'https://www.bing.com/search'
+};
+const historyKey = 'dodle-history';
+const historyLimit = 8;
+
+function isDarkPreferred() {
+  const stored = readPreference('dodle-theme', '');
+  if (stored) return stored !== 'light';
+  return !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+}
+
+document.documentElement.classList.toggle('dark', isDarkPreferred());
 
 function init() {
   const form = document.querySelector('.search-form');
@@ -46,19 +61,21 @@ function init() {
 
   const translations = window.dodleTranslations;
 
-  function setTheme(isDark) {
+  function setTheme(isDark, persist = true) {
     document.documentElement.classList.toggle('dark', isDark);
     document.body.classList.toggle('dark', isDark);
     themeToggle.setAttribute('aria-pressed', String(isDark));
     const language = translations[document.documentElement.lang] || translations.en;
-    themeToggle.setAttribute('aria-label', isDark ? language.themeLight : language.themeDark);
-    savePreference('dodle-theme', isDark ? 'dark' : 'light');
+    const label = isDark ? language.themeLight : language.themeDark;
+    themeToggle.setAttribute('aria-label', label);
+    themeToggle.title = label;
+    if (persist) savePreference('dodle-theme', isDark ? 'dark' : 'light');
   }
 
-  setTheme(readPreference('dodle-theme', 'dark') !== 'light');
+  setTheme(isDarkPreferred(), false);
   themeToggle.addEventListener('click', () => setTheme(!document.body.classList.contains('dark')));
 
-  function setLanguage(language) {
+  function setLanguage(language, persist = true) {
     const selectedLanguage = translations[language] ? language : 'en';
     const translation = translations[selectedLanguage];
     currentLanguage = selectedLanguage;
@@ -72,6 +89,10 @@ function init() {
       const key = element.dataset.i18nAria;
       if (translation[key]) element.setAttribute('aria-label', translation[key]);
     });
+    document.querySelectorAll('[data-i18n-title]').forEach(element => {
+      const key = element.dataset.i18nTitle;
+      if (translation[key]) element.title = translation[key];
+    });
     input.placeholder = translation.searchPlaceholder;
     luckyButton.textContent = hasGeneratedPrompt ? translation.curiousAgain : translation.curiousButton;
     clearButton.setAttribute('aria-label', translation.clear);
@@ -80,37 +101,17 @@ function init() {
     languageMenu.setAttribute('aria-label', languageControlLabels[selectedLanguage]);
     const description = document.querySelector('[data-i18n-meta="description"]');
     if (description) description.content = translation.description || 'A simple search page for a less distracting web.';
-    themeToggle.setAttribute('aria-label', document.body.classList.contains('dark') ? translation.themeLight : translation.themeDark);
+    const themeLabel = document.body.classList.contains('dark') ? translation.themeLight : translation.themeDark;
+    themeToggle.setAttribute('aria-label', themeLabel);
+    themeToggle.title = themeLabel;
     languageOptions.forEach(option => option.setAttribute('aria-selected', String(option.dataset.language === selectedLanguage)));
-    savePreference('dodle-language', selectedLanguage);
+    if (persist) savePreference('dodle-language', selectedLanguage);
   }
 
-  window.initLanguageMenu(languageToggle, languageMenu, languageOptions, setLanguage);
-  setLanguage(readPreference('dodle-language', 'en'));
+  window.initLanguageMenu(languageToggle, languageMenu, languageOptions, language => setLanguage(language));
+  setLanguage(window.dodleLanguage(), false);
 
-  const operatorTools = document.querySelector('.operator-tools');
-  let previousPointerX = null;
-  function updateOperatorShadows() {
-    const maxScrollLeft = operatorTools.scrollWidth - operatorTools.clientWidth;
-    operatorTools.classList.toggle('has-left-shadow', operatorTools.scrollLeft > 0);
-    operatorTools.classList.toggle('has-right-shadow', maxScrollLeft > 1 && operatorTools.scrollLeft < maxScrollLeft - 1);
-  }
-  operatorTools.addEventListener('scroll', updateOperatorShadows, { passive: true });
-  document.querySelector('.operator-help').addEventListener('toggle', updateOperatorShadows);
-  window.addEventListener('resize', updateOperatorShadows);
-  updateOperatorShadows();
-
-  operatorTools.addEventListener('pointerenter', event => {
-    previousPointerX = event.pointerType === 'mouse' ? event.clientX : null;
-  });
-  operatorTools.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse') return;
-    if (previousPointerX !== null) operatorTools.scrollLeft += event.clientX - previousPointerX;
-    previousPointerX = event.clientX;
-  });
-  operatorTools.addEventListener('pointerleave', () => {
-    previousPointerX = null;
-  });
+  const text = () => translations[currentLanguage] || translations.en;
 
   function updateClearButton() {
     clearButton.classList.toggle('visible', input.value.length > 0);
@@ -128,10 +129,14 @@ function init() {
       operatorExampleSeparator.hidden = true;
       secondaryOperatorExample.hidden = true;
       if (hasSearchOperator(input.value, insertion)) {
+        const existing = findSearchOperator(input.value, insertion);
+        searchStatus.textContent = text().operatorPresent;
         input.focus();
+        input.setSelectionRange(existing.start, existing.end);
         return;
       }
 
+      searchStatus.textContent = '';
       const start = input.selectionStart ?? input.value.length;
       const end = input.selectionEnd ?? input.value.length;
       const before = input.value.slice(0, start);
@@ -158,16 +163,109 @@ function init() {
     hasGeneratedPrompt = true;
     input.value = prompt;
     updateClearButton();
-    searchStatus.textContent = (translations[currentLanguage] || translations.en).promptReady;
-    luckyButton.textContent = (translations[currentLanguage] || translations.en).curiousAgain;
+    searchStatus.textContent = text().promptReady;
+    luckyButton.textContent = text().curiousAgain;
+    form.classList.remove('prompt-flash');
+    void form.offsetWidth;
+    form.classList.add('prompt-flash');
+  });
+  form.addEventListener('animationend', () => form.classList.remove('prompt-flash'));
+
+  const engineSelect = document.querySelector('#search-engine');
+  const newTabToggle = document.querySelector('#search-new-tab');
+  const historyToggle = document.querySelector('#search-history-toggle');
+  const historyClear = document.querySelector('.history-clear');
+  const historyList = document.querySelector('#search-history');
+
+  function applySearchTarget() {
+    form.action = searchEngines[engineSelect.value] || searchEngines.google;
+    if (newTabToggle.checked) {
+      form.setAttribute('target', '_blank');
+      form.setAttribute('rel', 'noopener noreferrer');
+    } else {
+      form.removeAttribute('target');
+      form.removeAttribute('rel');
+    }
+  }
+
+  function loadHistory() {
+    try {
+      const items = JSON.parse(readPreference(historyKey, '[]'));
+      return Array.isArray(items) ? items.filter(item => typeof item === 'string').slice(0, historyLimit) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function renderHistory() {
+    const items = historyToggle.checked ? loadHistory() : [];
+    historyList.replaceChildren(...items.map(item => {
+      const option = document.createElement('option');
+      option.value = item;
+      return option;
+    }));
+    historyClear.hidden = loadHistory().length === 0;
+  }
+
+  const storedEngine = readPreference('dodle-engine', 'google');
+  engineSelect.value = searchEngines[storedEngine] ? storedEngine : 'google';
+  newTabToggle.checked = readPreference('dodle-newtab', 'on') === 'on';
+  historyToggle.checked = readPreference('dodle-history-on', 'off') === 'on';
+  applySearchTarget();
+  renderHistory();
+
+  engineSelect.addEventListener('change', () => {
+    savePreference('dodle-engine', engineSelect.value);
+    applySearchTarget();
+  });
+  newTabToggle.addEventListener('change', () => {
+    savePreference('dodle-newtab', newTabToggle.checked ? 'on' : 'off');
+    applySearchTarget();
+  });
+  historyToggle.addEventListener('change', () => {
+    savePreference('dodle-history-on', historyToggle.checked ? 'on' : 'off');
+    renderHistory();
+  });
+  historyClear.addEventListener('click', () => {
+    savePreference(historyKey, '[]');
+    renderHistory();
+    searchStatus.textContent = text().historyCleared;
+    historyToggle.focus();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const target = event.target;
+    const isTyping = target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+    if (event.key === '/' && !isTyping) {
+      event.preventDefault();
+      input.focus();
+      input.select();
+    } else if (event.key === 'Escape' && target === input && input.value) {
+      event.preventDefault();
+      input.value = '';
+      updateClearButton();
+    }
   });
 
   form.addEventListener('submit', () => {
     searchStatus.textContent = '';
+    const query = input.value.trim();
     searchQuery.value = interpretQuery(input.value, currentLanguage);
+    if (historyToggle.checked && query) {
+      savePreference(historyKey, JSON.stringify([query, ...loadHistory().filter(item => item !== query)].slice(0, historyLimit)));
+      renderHistory();
+    }
   });
   input.removeAttribute('name');
   searchQuery.disabled = false;
+
+  // Skip autofocus on touch devices so the keyboard does not cover the page.
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) input.focus();
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
 }
 
 if (document.readyState === 'loading') {
@@ -257,9 +355,16 @@ function interpretQuery(value, language = 'en') {
   return query.replace(/\s+/g, ' ').trim();
 }
 
-function hasSearchOperator(query, operator) {
-  if (!operator.endsWith(':')) return false;
+function findSearchOperator(query, operator) {
+  if (!operator.endsWith(':')) return null;
   const escapedOperator = operator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(?:^|\\s)${escapedOperator}`, 'i').test(query);
+  const match = new RegExp(`(?:^|\\s)${escapedOperator}`, 'i').exec(query);
+  if (!match) return null;
+  const start = match.index + match[0].length - operator.length;
+  return { start, end: start + operator.length };
+}
+
+function hasSearchOperator(query, operator) {
+  return findSearchOperator(query, operator) !== null;
 }
 

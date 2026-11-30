@@ -23,7 +23,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="dodle" />
     <link rel="manifest" href="site.webmanifest" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self' https://*.google.com; base-uri 'self'; object-src 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self' https://*.google.com https://duckduckgo.com https://search.brave.com https://*.bing.com; base-uri 'self'; object-src 'none'" />
     <script src="script/theme-init.js"></script>
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="stylesheet" href="css/noe-pixel.css" />
@@ -31,7 +31,7 @@
   <body>
     <header class="topbar">
       <nav class="nav-links" aria-label="Primary navigation" data-i18n-aria="navLabel">
-        <label class="noe-toggle" hidden><input type="checkbox" id="noe-toggle" /> Noe</label>
+        <label class="noe-toggle" title="Noe is a small pixel companion that reacts to your activity." data-i18n-title="noeHint" hidden><input type="checkbox" id="noe-toggle" /> Noe</label>
         <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" data-i18n-aria="themeDark">
           <span class="theme-toggle-icon theme-toggle-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></span>
           <span class="theme-toggle-icon theme-toggle-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 15.5A9 9 0 0 1 8.5 3.6 9 9 0 1 0 20.4 15.5Z"></path></svg></span>
@@ -56,7 +56,8 @@
         <h1 id="page-title">dodle</h1>
         <form class="search-form" id="search-form" action="https://www.google.com/search" method="get" target="_blank" rel="noopener noreferrer" role="search">
           <label class="sr-only" for="search-input" data-i18n="searchLabel">Search the web</label>
-          <input id="search-input" name="q" type="search" maxlength="500" placeholder="Search the web" autocomplete="off" spellcheck="false" />
+          <input id="search-input" name="q" type="search" maxlength="500" placeholder="Search the web" autocomplete="off" spellcheck="false" list="search-history" />
+          <datalist id="search-history"></datalist>
           <input id="search-query" type="hidden" name="q" disabled />
           <button class="clear-button" type="button" aria-label="Clear search">×</button>
         </form>
@@ -75,6 +76,24 @@
             <button type="button" data-insert-operator="&quot;&quot;" data-insert-cursor="-1" data-example="&quot;climate change&quot;" data-i18n="operatorExact">Exact phrase</button>
           </div>
           <p class="operator-examples" aria-live="polite"><span data-i18n="operatorExamples">Examples:</span> <code>site:example.com report</code><span class="operator-example-separator"> · </span><code>filetype:pdf climate report</code></p>
+        </details>
+        <details class="search-settings">
+          <summary data-i18n="settingsLabel">Search settings</summary>
+          <div class="search-settings-panel">
+            <label class="setting-row" for="search-engine">
+              <span data-i18n="engineLabel">Search engine</span>
+              <select id="search-engine">
+                <option value="google">Google</option>
+                <option value="duckduckgo">DuckDuckGo</option>
+                <option value="brave">Brave Search</option>
+                <option value="bing">Bing</option>
+              </select>
+            </label>
+            <label class="setting-row setting-check"><input type="checkbox" id="search-new-tab" checked /> <span data-i18n="newTabLabel">Open results in a new tab</span></label>
+            <label class="setting-row setting-check"><input type="checkbox" id="search-history-toggle" /> <span data-i18n="historyLabel">Remember recent searches on this device</span></label>
+            <button class="history-clear" type="button" hidden data-i18n="clearHistory">Clear recent searches</button>
+            <p class="setting-hint" data-i18n="shortcutHint">Press / to focus search and Esc to clear it.</p>
+          </div>
         </details>
         <p class="search-status" aria-live="polite" aria-atomic="true"></p>
         <div class="search-actions">

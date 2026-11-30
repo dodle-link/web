@@ -3,8 +3,97 @@
 const AxeBuilder = require('@axe-core/playwright').default;
 const { test, expect } = require('@playwright/test');
 
+test.use({ colorScheme: 'dark' });
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/index.html');
+});
+
+test.describe('first visit with a light system theme', () => {
+  test.use({ colorScheme: 'light' });
+
+  test('follows the system colour scheme until the user chooses', async ({ page }) => {
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+    expect(await page.evaluate(() => localStorage.getItem('dodle-theme'))).toBeNull();
+    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.reload();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+  });
+});
+
+test.describe('first visit with a French browser', () => {
+  test.use({ locale: 'fr-FR' });
+
+  test('uses the browser language without saving it', async ({ page }) => {
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.getByRole('button', { name: 'Rechercher', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('dodle-language'))).toBeNull();
+  });
+});
+
+test('search field is focused on desktop and supports / and Escape', async ({ page }) => {
+  const input = page.locator('#search-input');
+  await expect(input).toBeFocused();
+  await input.fill('climate');
+  await input.press('Escape');
+  await expect(input).toHaveValue('');
+  await page.locator('.theme-toggle').focus();
+  await page.keyboard.press('/');
+  await expect(input).toBeFocused();
+});
+
+test('search settings change the destination and tab behaviour', async ({ page }) => {
+  await page.locator('.search-settings summary').click();
+  await page.locator('#search-engine').selectOption('duckduckgo');
+  await page.locator('#search-new-tab').uncheck();
+  await page.reload();
+  const form = await page.locator('#search-form').evaluate(element => ({
+    action: element.action,
+    hasTarget: element.hasAttribute('target')
+  }));
+  expect(form).toEqual({ action: 'https://duckduckgo.com/', hasTarget: false });
+});
+
+test('recent searches are opt-in and can be cleared', async ({ page }) => {
+  await page.locator('#search-form').evaluate(form => {
+    form.addEventListener('submit', event => event.preventDefault());
+  });
+  await page.locator('#search-input').fill('before opt-in');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  expect(await page.evaluate(() => localStorage.getItem('dodle-history'))).toBeNull();
+
+  await page.locator('.search-settings summary').click();
+  await page.locator('#search-history-toggle').check();
+  await page.locator('#search-input').fill('climate');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(page.locator('#search-history option')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Clear recent searches' }).click();
+  await expect(page.locator('#search-history option')).toHaveCount(0);
+  await expect(page.locator('.search-status')).toHaveText('Recent searches cleared.');
+});
+
+test('an operator already in the query is selected instead of duplicated', async ({ page }) => {
+  await page.locator('.operator-help summary').click();
+  await page.locator('#search-input').fill('site:example.com report');
+  await page.getByRole('button', { name: 'Site', exact: true }).click();
+  await expect(page.locator('.search-status')).toHaveText('That operator is already in your search.');
+  await expect(page.locator('#search-input')).toHaveValue('site:example.com report');
+});
+
+test('secondary pages share the theme toggle and navigation', async ({ page }) => {
+  await page.goto('/about.html');
+  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  await expect(page.locator('footer').getByRole('link', { name: 'Blog' })).toBeVisible();
+});
+
+test('the 404 page links back to search', async ({ page }) => {
+  await page.goto('/404.html');
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to search' })).toHaveAttribute('href', '/');
 });
 
 test('search opens an isolated tab with the interpreted query', async ({ page }) => {

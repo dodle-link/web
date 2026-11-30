@@ -21,7 +21,7 @@ const ideasTranslations = {
     sourceName: 'Wikimedia pageviews', privacy: 'Privacy', blog: 'Blog', noData: 'No pageview data is available for this edition yet.',
     loadError: 'Could not load pageview data. Check your connection and try again.', pageviewsFor: 'Pageviews for',
     partialLoaded: (loaded, total) => ` · ${loaded} of ${total} editions loaded`, editionNames: { en: 'English', ja: 'Japanese', zh: 'Chinese', th: 'Thai', ko: 'Korean', fr: 'French', de: 'German' },
-    editionMeta: (name, rank) => `${name} edition · ranked #${rank}`, viewsSuffix: 'views', wikipedia: 'Wikipedia'
+    editionMeta: (name, rank) => `${name} edition · ranked #${rank}`, viewsSuffix: 'views', wikipedia: 'Wikipedia', retry: 'Try again', offline: 'You appear to be offline. Reconnect and try again.'
   },
   ja: {
     pageTitle: '世界の話題 - dodle', description: 'Wikipedia 各言語版で読まれている記事を毎日紹介します。',
@@ -33,7 +33,7 @@ const ideasTranslations = {
     sourceName: 'Wikimedia ページビュー', privacy: 'プライバシー', blog: 'ブログ', noData: 'この言語版のページビューデータはまだありません。',
     loadError: 'ページビューデータを読み込めませんでした。接続を確認して再試行してください。', pageviewsFor: 'ページビューの日付：',
     partialLoaded: (loaded, total) => ` · ${total} 言語版中 ${loaded} 件を読み込み`, editionNames: { en: '英語', ja: '日本語', zh: '中国語', th: 'タイ語', ko: '韓国語', fr: 'フランス語', de: 'ドイツ語' },
-    editionMeta: (name, rank) => `${name}版 · ${rank} 位`, viewsSuffix: '回表示', wikipedia: 'Wikipedia'
+    editionMeta: (name, rank) => `${name}版 · ${rank} 位`, viewsSuffix: '回表示', wikipedia: 'Wikipedia', retry: 'もう一度試す', offline: 'オフラインのようです。接続を確認してもう一度お試しください。'
   },
   zh: {
     pageTitle: '全球热门 - dodle', description: '每日查看 Wikipedia 各语言版本的热门话题。',
@@ -45,7 +45,7 @@ const ideasTranslations = {
     sourceName: '维基媒体页面浏览量', privacy: '隐私', blog: '博客', noData: '此语言版本暂时没有可用的页面浏览数据。',
     loadError: '无法加载页面浏览数据。请检查网络连接后重试。', pageviewsFor: '页面浏览日期：',
     partialLoaded: (loaded, total) => ` · 已加载 ${total} 个语言版本中的 ${loaded} 个`, editionNames: { en: '英语', ja: '日语', zh: '中文', th: '泰语', ko: '韩语', fr: '法语', de: '德语' },
-    editionMeta: (name, rank) => `${name}版 · 排名第 ${rank}`, viewsSuffix: '次浏览', wikipedia: '维基百科'
+    editionMeta: (name, rank) => `${name}版 · 排名第 ${rank}`, viewsSuffix: '次浏览', wikipedia: '维基百科', retry: '重试', offline: '您似乎已离线。请重新连接后重试。'
   },
   th: {
     pageTitle: 'ไอเดียทั่วโลก - dodle', description: 'สรุปหัวข้อยอดนิยมประจำวันจากวิกิพีเดียแต่ละภาษา',
@@ -57,7 +57,7 @@ const ideasTranslations = {
     sourceName: 'ยอดเข้าชมหน้า Wikimedia', privacy: 'ความเป็นส่วนตัว', blog: 'บล็อก', noData: 'ยังไม่มีข้อมูลยอดเข้าชมสำหรับภาษานี้',
     loadError: 'โหลดข้อมูลยอดเข้าชมไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง', pageviewsFor: 'ยอดเข้าชมวันที่',
     partialLoaded: (loaded, total) => ` · โหลดแล้ว ${loaded} จาก ${total} ภาษา`, editionNames: { en: 'อังกฤษ', ja: 'ญี่ปุ่น', zh: 'จีน', th: 'ไทย', ko: 'เกาหลี', fr: 'ฝรั่งเศส', de: 'เยอรมัน' },
-    editionMeta: (name, rank) => `ฉบับ${name} · อันดับ ${rank}`, viewsSuffix: 'ครั้ง', wikipedia: 'วิกิพีเดีย'
+    editionMeta: (name, rank) => `ฉบับ${name} · อันดับ ${rank}`, viewsSuffix: 'ครั้ง', wikipedia: 'วิกิพีเดีย', retry: 'ลองอีกครั้ง', offline: 'ดูเหมือนว่าคุณออฟไลน์อยู่ โปรดเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง'
   },
   ko: {
     pageTitle: '세계의 화제 - dodle', description: '위키백과 각 언어판의 인기 주제를 매일 소개합니다.',
@@ -69,7 +69,7 @@ const ideasTranslations = {
     sourceName: '위키미디어 페이지뷰', privacy: '개인정보 보호', blog: '블로그', noData: '이 언어판에는 아직 페이지뷰 데이터가 없습니다.',
     loadError: '페이지뷰 데이터를 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.', pageviewsFor: '페이지뷰 날짜:',
     partialLoaded: (loaded, total) => ` · ${total}개 언어판 중 ${loaded}개 로드됨`, editionNames: { en: '영어', ja: '일본어', zh: '중국어', th: '태국어', ko: '한국어', fr: '프랑스어', de: '독일어' },
-    editionMeta: (name, rank) => `${name} 위키백과 · ${rank}위`, viewsSuffix: '회 조회', wikipedia: '위키백과'
+    editionMeta: (name, rank) => `${name} 위키백과 · ${rank}위`, viewsSuffix: '회 조회', wikipedia: '위키백과', retry: '다시 시도', offline: '오프라인 상태인 것 같습니다. 다시 연결한 후 시도해 주세요.'
   },
   fr: {
     pageTitle: 'Idées du monde - dodle', description: 'Un aperçu quotidien des sujets populaires sur les différentes éditions linguistiques de Wikipédia.',
@@ -81,7 +81,7 @@ const ideasTranslations = {
     sourceName: 'Pages vues Wikimedia', privacy: 'Confidentialité', blog: 'Blog', noData: 'Aucune donnée de consultation n’est encore disponible pour cette édition.',
     loadError: 'Impossible de charger les pages vues. Vérifiez votre connexion et réessayez.', pageviewsFor: 'Pages vues du',
     partialLoaded: (loaded, total) => ` · ${loaded} édition(s) sur ${total} chargée(s)`, editionNames: { en: 'anglais', ja: 'japonais', zh: 'chinois', th: 'thaï', ko: 'coréen', fr: 'français', de: 'allemand' },
-    editionMeta: (name, rank) => `Wikipédia en ${name} · rang nº ${rank}`, viewsSuffix: 'vues', wikipedia: 'Wikipédia'
+    editionMeta: (name, rank) => `Wikipédia en ${name} · rang nº ${rank}`, viewsSuffix: 'vues', wikipedia: 'Wikipédia', retry: 'Réessayer', offline: 'Vous semblez être hors ligne. Reconnectez-vous puis réessayez.'
   },
   de: {
     pageTitle: 'Weltweite Themen - dodle', description: 'Ein täglicher Überblick über beliebte Themen in den verschiedenen Wikipedia-Sprachversionen.',
@@ -93,12 +93,13 @@ const ideasTranslations = {
     sourceName: 'Wikimedia-Seitenaufrufe', privacy: 'Datenschutz', blog: 'Blog', noData: 'Für diese Sprachversion sind noch keine Seitenaufrufe verfügbar.',
     loadError: 'Seitenaufrufe konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.', pageviewsFor: 'Seitenaufrufe vom',
     partialLoaded: (loaded, total) => ` · ${loaded} von ${total} Sprachversionen geladen`, editionNames: { en: 'Englisch', ja: 'Japanisch', zh: 'Chinesisch', th: 'Thailändisch', ko: 'Koreanisch', fr: 'Französisch', de: 'Deutsch' },
-    editionMeta: (name, rank) => `Wikipedia auf ${name} · Rang ${rank}`, viewsSuffix: 'Aufrufe', wikipedia: 'Wikipedia'
+    editionMeta: (name, rank) => `Wikipedia auf ${name} · Rang ${rank}`, viewsSuffix: 'Aufrufe', wikipedia: 'Wikipedia', retry: 'Erneut versuchen', offline: 'Du scheinst offline zu sein. Verbinde dich erneut und versuche es noch einmal.'
   }
 };
 
 const trendList = document.querySelector('#trends-list');
 const trendStatus = document.querySelector('#trends-status');
+const trendRetry = document.querySelector('#trends-retry');
 const editionFilter = document.querySelector('#edition-filter');
 const editionMenu = document.querySelector('.edition-menu');
 const editionOptions = [...document.querySelectorAll('[data-edition-value]')];
@@ -116,21 +117,22 @@ let loadedEditionCount = 0;
 const editionCacheKey = 'dodle-ideas-editions-v1';
 const editionCacheDuration = 24 * 60 * 60 * 1000;
 
-function setTheme(isDark) {
+function setTheme(isDark, persist = true) {
   document.documentElement.classList.toggle('dark', isDark);
   document.body.classList.toggle('dark', isDark);
   themeToggle.setAttribute('aria-pressed', String(isDark));
   const translation = ideasTranslations[currentLanguage];
   themeToggle.setAttribute('aria-label', isDark ? translation.themeLight : translation.themeDark);
+  if (!persist) return;
   try {
     localStorage.setItem('dodle-theme', isDark ? 'dark' : 'light');
   } catch {}
 }
 
-setTheme(document.documentElement.classList.contains('dark'));
+setTheme(document.documentElement.classList.contains('dark'), false);
 themeToggle.addEventListener('click', () => setTheme(!document.body.classList.contains('dark')));
 
-function setLanguage(language) {
+function setLanguage(language, persist = true) {
   const selectedLanguage = languageOptions.some(option => option.dataset.language === language) ? language : 'en';
   const translation = ideasTranslations[selectedLanguage];
   const selectedOption = languageOptions.find(option => option.dataset.language === selectedLanguage);
@@ -159,16 +161,21 @@ function setLanguage(language) {
   languageOptions.forEach(option => option.setAttribute('aria-selected', String(option === selectedOption)));
   themeToggle.setAttribute('aria-label', document.body.classList.contains('dark') ? translation.themeLight : translation.themeDark);
   updateTrendStatus();
-  try {
-    localStorage.setItem('dodle-language', selectedLanguage);
-  } catch {}
+  if (persist) {
+    try {
+      localStorage.setItem('dodle-language', selectedLanguage);
+    } catch {}
+  }
   if (hasLoadedTopics) renderTopics();
 }
 
 function updateTrendStatus() {
   const translation = ideasTranslations[currentLanguage];
+  trendRetry.hidden = trendStatusType !== 'error' && trendStatusType !== 'offline';
   if (trendStatusType === 'loading') {
     trendStatus.textContent = translation.loading;
+  } else if (trendStatusType === 'offline') {
+    trendStatus.textContent = translation.offline;
   } else if (trendStatusType === 'error') {
     trendStatus.textContent = translation.loadError;
   } else {
@@ -223,11 +230,7 @@ editionMenu.addEventListener('keydown', event => {
   }
 });
 
-let savedLanguage = 'en';
-try {
-  savedLanguage = localStorage.getItem('dodle-language') || 'en';
-} catch {}
-setLanguage(savedLanguage);
+setLanguage(window.dodleLanguage(), false);
 
 function getPreviousUtcDate() {
   const date = new Date();
@@ -333,6 +336,7 @@ function renderTopics() {
 
   trendList.replaceChildren();
   if (topics.length === 0) {
+    if (trendStatusType === 'error' || trendStatusType === 'offline') return;
     const empty = document.createElement('li');
     empty.className = 'ideas-empty';
     empty.textContent = translation.noData;
@@ -343,6 +347,16 @@ function renderTopics() {
   topics.slice(0, 40).forEach((article, index) => {
     trendList.append(createTopicRow(article, index + 1));
   });
+}
+
+function showSkeleton() {
+  trendList.replaceChildren(...Array.from({ length: 6 }, () => {
+    const row = document.createElement('li');
+    row.className = 'ideas-skeleton';
+    row.setAttribute('aria-hidden', 'true');
+    row.append(document.createElement('span'), document.createElement('span'), document.createElement('span'));
+    return row;
+  }));
 }
 
 async function refreshTopics() {
@@ -360,6 +374,7 @@ async function refreshTopics() {
 
   trendStatusType = 'loading';
   updateTrendStatus();
+  showSkeleton();
   const date = getPreviousUtcDate();
   const results = await Promise.allSettled(
     Object.keys(trendEditions).map(code => loadEdition(code, date))
@@ -374,7 +389,8 @@ async function refreshTopics() {
 
   hasLoadedTopics = true;
   loadedEditionCount = Object.keys(editionResults).length;
-  trendStatusType = loadedEditionCount === 0 ? 'error' : 'loaded';
+  if (loadedEditionCount === 0) trendStatusType = navigator.onLine === false ? 'offline' : 'error';
+  else trendStatusType = 'loaded';
   statusDate = date.value;
   if (loadedEditionCount > 0) {
     try {
@@ -389,5 +405,13 @@ async function refreshTopics() {
 
   renderTopics();
 }
+
+trendRetry.addEventListener('click', () => {
+  refreshTopics();
+  trendStatus.focus();
+});
+window.addEventListener('online', () => {
+  if (trendStatusType === 'error' || trendStatusType === 'offline') refreshTopics();
+});
 
 refreshTopics();

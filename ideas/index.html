@@ -60,7 +60,8 @@
 						</ul>
 					</div>
 				</div>
-				<p class="ideas-status" id="trends-status" role="status" aria-live="polite" data-i18n="loading">Loading daily topics…</p>
+				<p class="ideas-status" id="trends-status" role="status" aria-live="polite" tabindex="-1" data-i18n="loading">Loading daily topics…</p>
+				<button class="ideas-retry" id="trends-retry" type="button" hidden data-i18n="retry">Try again</button>
 				<ol class="ideas-list" id="trends-list" aria-label="Daily popular topics" data-i18n-aria="listLabel"></ol>
 				<p class="ideas-source"><span data-i18n="sourcePrefix">Popularity is based on pageviews from the previous UTC day, not real-time search volume. Data:</span> <a href="https://pageviews.wmcloud.org/" target="_blank" rel="noopener noreferrer" data-i18n="sourceName">Wikimedia pageviews</a>.</p>
 			</section>
@@ -68,8 +69,9 @@
 
 		<footer class="footer">
 			<span>© dodle</span>
-			<div class="footer-links"><a href="../privacy.html" data-i18n="privacy">Privacy</a><a href="../blog/" data-i18n="blog">Blog</a><a href="../index.html" data-i18n="home">Home</a></div>
+			<div class="footer-links"><a href="../privacy.html" data-i18n="privacy">Privacy</a><a href="../about.html" data-chrome-label="about">About</a><a href="../blog/" data-i18n="blog">Blog</a><a href="../index.html" data-i18n="home">Home</a></div>
 		</footer>
 		<script src="../script/ideas.js"></script>
+		<script src="../script/chrome.js"></script>
 	</body>
 </html>
