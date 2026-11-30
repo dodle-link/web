@@ -85,6 +85,10 @@ jobs:
           mkdir _site
           rsync -a \
             --exclude='spider' \
+            --exclude='.github' \
+            --exclude='TEST' \
+            --exclude='script/TEST' \
+            --exclude='doc' \
             --exclude='node_modules' \
             --exclude='browser-tests' \
             --exclude='playwright.config.js' \
