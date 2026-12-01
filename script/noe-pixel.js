@@ -9,8 +9,15 @@
         y: Math.random() * window.innerHeight,
         velocityX: (Math.random() - 0.5) * 2,
         velocityY: (Math.random() - 0.5) * 2,
+        targetX: null,
+        targetY: null,
+        mode: "wander",
+        modeUntil: 0,
         pointerX: null,
         pointerY: null,
+        lastPointerMoveAt: 0,
+        lastInteractionAt: performance.now(),
+        startleCooldownUntil: 0,
         excitement: 0,
         lastFrame: 0
     };
@@ -24,6 +31,8 @@
     function trackPointer(event) {
         state.pointerX = event.clientX;
         state.pointerY = event.clientY;
+        state.lastPointerMoveAt = performance.now();
+        state.lastInteractionAt = state.lastPointerMoveAt;
     }
 
     function clearPointer() {
@@ -31,12 +40,85 @@
         state.pointerY = null;
     }
 
-    function normalizeVelocity(minSpeed, maxSpeed) {
-        const speed = Math.hypot(state.velocityX, state.velocityY);
-        const targetSpeed = Math.max(minSpeed, Math.min(maxSpeed, speed));
-        const angle = speed > 0.001 ? Math.atan2(state.velocityY, state.velocityX) : Math.random() * Math.PI * 2;
-        state.velocityX = Math.cos(angle) * targetSpeed;
-        state.velocityY = Math.sin(angle) * targetSpeed;
+    function randomBetween(min, max) {
+        return min + Math.random() * (max - min);
+    }
+
+    function setBehavior(mode, timestamp, duration, targetX, targetY) {
+        if (state.mode === mode && timestamp < state.modeUntil) return;
+        state.mode = mode;
+        state.modeUntil = timestamp + duration;
+        state.targetX = targetX;
+        state.targetY = targetY;
+    }
+
+    function updateBehavior(timestamp, dx, dy, distance) {
+        const hasPointer = state.pointerX !== null && state.pointerY !== null;
+
+        if (hasPointer && distance < 30) {
+            if (state.mode !== "startled" && timestamp >= state.startleCooldownUntil) {
+                const directionX = dx / distance;
+                const directionY = dy / distance;
+                setBehavior(
+                    "startled",
+                    timestamp,
+                    650,
+                    state.x - directionX * 100 + randomBetween(-18, 18),
+                    state.y - directionY * 100 + randomBetween(-18, 18)
+                );
+                state.startleCooldownUntil = timestamp + 1800;
+            }
+            if (state.mode === "startled" && timestamp < state.modeUntil) return;
+            if (timestamp < state.startleCooldownUntil) return;
+        }
+
+        if (state.mode === "startled" && timestamp < state.modeUntil) return;
+
+        if (hasPointer && distance < 155) {
+            const pointerIsMoving = timestamp - state.lastPointerMoveAt < 180;
+            if (pointerIsMoving) {
+                const directionX = dx / distance;
+                const directionY = dy / distance;
+                setBehavior(
+                    "notice",
+                    timestamp,
+                    550,
+                    state.pointerX - directionX * 38,
+                    state.pointerY - directionY * 38
+                );
+            } else if (timestamp - state.lastPointerMoveAt > 400) {
+                const directionX = dx / distance;
+                const directionY = dy / distance;
+                const side = Math.random() < 0.5 ? -1 : 1;
+                setBehavior(
+                    "curious",
+                    timestamp,
+                    1400,
+                    state.pointerX - directionX * 55 - directionY * 48 * side,
+                    state.pointerY - directionY * 55 + directionX * 48 * side
+                );
+            }
+            if (timestamp < state.modeUntil) return;
+        }
+
+        if (timestamp - state.lastInteractionAt > 10000) {
+            setBehavior("rest", timestamp, 2400, state.x, state.y);
+            return;
+        }
+
+        const targetDistance = Math.hypot(state.targetX - state.x, state.targetY - state.y);
+        if (state.mode !== "wander" || timestamp >= state.modeUntil || targetDistance < 14) {
+            const padding = PIXEL_SIZE;
+            const maxX = Math.max(padding, window.innerWidth - padding);
+            const maxY = Math.max(padding, window.innerHeight - padding);
+            setBehavior(
+                "wander",
+                timestamp,
+                randomBetween(2200, 4200),
+                randomBetween(padding, maxX),
+                randomBetween(padding, maxY)
+            );
+        }
     }
 
     function update(timestamp) {
@@ -47,32 +129,40 @@
         const energyFactor = Number.isFinite(energy) ? 0.75 + Math.max(0, Math.min(energy, 100)) / 400 : 1;
         const minSpeed = MIN_SPEED * energyFactor;
         const maxSpeed = MAX_SPEED * energyFactor;
+        let dx = 0;
+        let dy = 0;
+        let distance = Infinity;
 
         if (state.pointerX !== null && state.pointerY !== null) {
-            const dx = state.pointerX - state.x;
-            const dy = state.pointerY - state.y;
-            const distance = Math.hypot(dx, dy) || 1;
-
-            if (distance < 30) {
-                state.velocityX -= (dx / distance) * 0.16 * frameScale;
-                state.velocityY -= (dy / distance) * 0.16 * frameScale;
-                state.excitement = 1;
-            } else if (distance < 150) {
-                state.velocityX += (dx / distance) * 0.025 * frameScale;
-                state.velocityY += (dy / distance) * 0.025 * frameScale;
-                state.excitement = Math.min(1, state.excitement + 0.015 * frameScale);
-            }
+            dx = state.pointerX - state.x;
+            dy = state.pointerY - state.y;
+            distance = Math.hypot(dx, dy) || 1;
         }
 
-        if (Math.random() < 0.025 * frameScale) {
-            state.velocityX += (Math.random() - 0.5) * 0.12;
-            state.velocityY += (Math.random() - 0.5) * 0.12;
-        }
+        updateBehavior(timestamp, dx, dy, distance);
 
-        normalizeVelocity(minSpeed, maxSpeed);
+        const targetDx = state.targetX - state.x;
+        const targetDy = state.targetY - state.y;
+        const targetDistance = Math.hypot(targetDx, targetDy) || 1;
+        const speedFactor = {
+            wander: 1,
+            notice: 0.72,
+            curious: 0.82,
+            startled: 1.5,
+            rest: 0
+        }[state.mode];
+        const targetSpeed = speedFactor === 0
+            ? 0
+            : Math.max(minSpeed, Math.min(maxSpeed * speedFactor, maxSpeed * 1.5));
+        const desiredVelocityX = targetDx / targetDistance * targetSpeed;
+        const desiredVelocityY = targetDy / targetDistance * targetSpeed;
+        const steering = Math.min(0.08 * frameScale, 1);
+        state.velocityX += (desiredVelocityX - state.velocityX) * steering;
+        state.velocityY += (desiredVelocityY - state.velocityY) * steering;
         state.x += state.velocityX * frameScale;
         state.y += state.velocityY * frameScale;
-        state.excitement = Math.max(0, state.excitement - 0.008 * frameScale);
+        const excitementTarget = state.mode === "startled" ? 1 : state.mode === "notice" ? 0.55 : state.mode === "curious" ? 0.3 : 0;
+        state.excitement += (excitementTarget - state.excitement) * Math.min(0.06 * frameScale, 1);
 
         const halfSize = PIXEL_SIZE / 2;
         const maxX = Math.max(halfSize, window.innerWidth - halfSize);
@@ -108,6 +198,9 @@
             window[method]("blur", clearPointer);
             if (enabled) {
                 document.body.appendChild(pixel);
+                state.mode = "wander";
+                state.modeUntil = 0;
+                state.lastInteractionAt = performance.now();
                 state.lastFrame = 0;
                 animationFrame = window.requestAnimationFrame(update);
             } else {
