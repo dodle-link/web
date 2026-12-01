@@ -81,6 +81,62 @@ test('an operator already in the query is selected instead of duplicated', async
   await expect(page.locator('#search-input')).toHaveValue('site:example.com report');
 });
 
+test('operator chips do not focus the search field on touch devices', async ({ page }) => {
+  await page.addInitScript(() => {
+    const nativeMatchMedia = window.matchMedia.bind(window);
+    window.matchMedia = query => query === '(hover: hover) and (pointer: fine)'
+      ? { matches: false }
+      : nativeMatchMedia(query);
+  });
+  await page.reload();
+
+  const input = page.locator('#search-input');
+  const siteChip = page.locator('[data-insert-operator="site:"]');
+  await page.locator('.operator-help summary').click();
+  await siteChip.click();
+  await expect(input).not.toBeFocused();
+
+  await input.fill('site:example.com report');
+  await siteChip.click();
+  await expect(input).not.toBeFocused();
+});
+
+test('operator chips stay on one row and scroll horizontally', async ({ page }) => {
+  await page.locator('.operator-help summary').click();
+  const tools = page.locator('.operator-tools');
+  const initial = await tools.evaluate(element => ({
+    flexWrap: getComputedStyle(element).flexWrap,
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth
+  }));
+
+  expect(initial.flexWrap).toBe('nowrap');
+  expect(initial.scrollWidth).toBeGreaterThan(initial.clientWidth);
+  await tools.evaluate(element => { element.scrollLeft = element.scrollWidth; });
+  await expect.poll(() => tools.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await expect(tools).toHaveClass(/has-left-shadow/);
+});
+
+test('previews the interpreted query and blocks incomplete operators', async ({ page }) => {
+  const input = page.locator('#search-input');
+  const search = page.getByRole('button', { name: 'Search', exact: true });
+  await input.fill('The tools and methods used in Street Art');
+  await expect(page.locator('.search-preview')).toBeHidden();
+
+  await input.fill('climate report as pdf');
+  await expect(page.locator('.search-preview')).toHaveText('Searching: climate report filetype:pdf');
+  await expect(search).toBeEnabled();
+  const formBounds = await page.locator('#search-form').boundingBox();
+  const actionsBounds = await page.locator('.search-actions').boundingBox();
+  expect(actionsBounds.y - (formBounds.y + formBounds.height)).toBeLessThan(60);
+
+  await input.fill('site:');
+  await expect(page.locator('.search-status')).toHaveText('Add a value after the operator before searching.');
+  await expect(search).toBeDisabled();
+  await input.press('Enter');
+  await expect(search).toBeDisabled();
+});
+
 test('secondary pages share the theme toggle and navigation', async ({ page }) => {
   await page.goto('/about.html');
   await page.getByRole('button', { name: 'Switch to light mode' }).click();
@@ -147,6 +203,8 @@ test('consecutive searches and curiosity prompts remain available', async ({ pag
   await search.click();
   expect(await page.evaluate(() => window.searchCount)).toBe(2);
   await page.getByRole('button', { name: "I'm Feeling Curious" }).click();
+  await expect(page.locator('.search-status')).toBeEmpty();
+  await expect(page.locator('.shortcut-hint')).toHaveCount(0);
   await page.getByRole('button', { name: 'Try another' }).click();
 });
 

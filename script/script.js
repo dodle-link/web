@@ -41,6 +41,9 @@ function init() {
   const input = document.querySelector('#search-input');
   const searchQuery = document.querySelector('#search-query');
   const clearButton = document.querySelector('.clear-button');
+  const searchButton = document.querySelector('.search-button');
+  const searchPreview = document.querySelector('.search-preview');
+  const searchPreviewQuery = searchPreview.querySelector('code');
   const themeToggle = document.querySelector('.theme-toggle');
   const noeToggle = document.querySelector('#noe-toggle');
   const luckyButton = document.querySelector('.lucky-button');
@@ -50,6 +53,7 @@ function init() {
   const languageOptions = [...document.querySelectorAll('[data-language]')];
   let currentLanguage = 'en';
   let hasGeneratedPrompt = false;
+  const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   noeToggle.checked = readPreference('dodle-noe', 'on') === 'on';
   noeToggle.parentElement.hidden = false;
@@ -117,11 +121,61 @@ function init() {
     clearButton.classList.toggle('visible', input.value.length > 0);
   }
 
+  function isIncompleteOperatorQuery(value) {
+    return /^(?:site|filetype|after|before|intitle|inurl|intext|define):|-|""$/i.test(value.trim());
+  }
+
+  function updateSearchPreview() {
+    const query = input.value.trim();
+    const interpretedQuery = interpretQuery(input.value, currentLanguage);
+    const incomplete = isIncompleteOperatorQuery(query);
+    searchPreview.hidden = !query || interpretedQuery === query;
+    searchPreviewQuery.textContent = interpretedQuery;
+    searchButton.disabled = incomplete;
+
+    if (incomplete) {
+      searchStatus.textContent = text().operatorNeedsValue;
+      searchStatus.dataset.message = 'operator-needs-value';
+    } else if (searchStatus.dataset.message === 'operator-needs-value') {
+      searchStatus.textContent = '';
+      delete searchStatus.dataset.message;
+    }
+  }
+
   const operatorExamples = document.querySelector('.operator-examples');
   const operatorExample = operatorExamples.querySelector('code');
   const operatorExampleSeparator = operatorExamples.querySelector('.operator-example-separator');
   const secondaryOperatorExample = operatorExamples.querySelectorAll('code')[1];
-  input.addEventListener('input', updateClearButton);
+  const operatorTools = document.querySelector('.operator-tools');
+  let previousPointerX = null;
+
+  function updateOperatorShadows() {
+    const maxScrollLeft = operatorTools.scrollWidth - operatorTools.clientWidth;
+    operatorTools.classList.toggle('has-left-shadow', operatorTools.scrollLeft > 0);
+    operatorTools.classList.toggle('has-right-shadow', maxScrollLeft > 1 && operatorTools.scrollLeft < maxScrollLeft - 1);
+  }
+
+  operatorTools.addEventListener('scroll', updateOperatorShadows, { passive: true });
+  document.querySelector('.operator-help').addEventListener('toggle', updateOperatorShadows);
+  window.addEventListener('resize', updateOperatorShadows);
+  updateOperatorShadows();
+
+  operatorTools.addEventListener('pointerenter', event => {
+    previousPointerX = event.pointerType === 'mouse' ? event.clientX : null;
+  });
+  operatorTools.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse') return;
+    if (previousPointerX !== null) operatorTools.scrollLeft += event.clientX - previousPointerX;
+    previousPointerX = event.clientX;
+  });
+  operatorTools.addEventListener('pointerleave', () => {
+    previousPointerX = null;
+  });
+
+  input.addEventListener('input', () => {
+    updateClearButton();
+    updateSearchPreview();
+  });
   document.querySelectorAll('[data-insert-operator]').forEach(button => {
     button.addEventListener('click', () => {
       const insertion = button.dataset.insertOperator;
@@ -131,7 +185,7 @@ function init() {
       if (hasSearchOperator(input.value, insertion)) {
         const existing = findSearchOperator(input.value, insertion);
         searchStatus.textContent = text().operatorPresent;
-        input.focus();
+        if (hasFinePointer) input.focus();
         input.setSelectionRange(existing.start, existing.end);
         return;
       }
@@ -145,12 +199,14 @@ function init() {
       const cursor = before.length + separator.length + insertion.length + Number(button.dataset.insertCursor || 0);
       input.setSelectionRange(cursor, cursor);
       updateClearButton();
-      input.focus();
+      updateSearchPreview();
+      if (hasFinePointer) input.focus();
     });
   });
   clearButton.addEventListener('click', () => {
     input.value = '';
     updateClearButton();
+    updateSearchPreview();
     input.focus();
   });
 
@@ -163,7 +219,7 @@ function init() {
     hasGeneratedPrompt = true;
     input.value = prompt;
     updateClearButton();
-    searchStatus.textContent = text().promptReady;
+    updateSearchPreview();
     luckyButton.textContent = text().curiousAgain;
     form.classList.remove('prompt-flash');
     void form.offsetWidth;
@@ -245,10 +301,16 @@ function init() {
       event.preventDefault();
       input.value = '';
       updateClearButton();
+      updateSearchPreview();
     }
   });
 
-  form.addEventListener('submit', () => {
+  form.addEventListener('submit', event => {
+    if (isIncompleteOperatorQuery(input.value)) {
+      event.preventDefault();
+      updateSearchPreview();
+      return;
+    }
     searchStatus.textContent = '';
     const query = input.value.trim();
     searchQuery.value = interpretQuery(input.value, currentLanguage);
@@ -261,7 +323,7 @@ function init() {
   searchQuery.disabled = false;
 
   // Skip autofocus on touch devices so the keyboard does not cover the page.
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) input.focus();
+  if (hasFinePointer) input.focus();
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

@@ -9,6 +9,7 @@
   --mint: #f5f5f5;
   --lavender: #f5f5f5;
   --yellow: #f5f5f5;
+  --operator-edge-shadow: rgba(32, 33, 36, .24);
 }
 
 @font-face {
@@ -182,14 +183,21 @@ h1#page-title {
 .search-icon { color: var(--muted); font-size: 25px; margin-right: 12px; }
 .search-form input { color: var(--ink); font-size: 16px; height: 34px; }
 .search-form input::placeholder { color: var(--muted); }
+.search-preview { color: var(--muted); font-size: 11px; margin: 8px 0 0; text-align: center; }
+.search-preview code { color: var(--ink); }
 .clear-button { color: var(--muted); display: block; min-height: 34px; min-width: 34px; opacity: 0; transition: opacity .15s ease, visibility .15s ease; visibility: hidden; }
 .clear-button.visible { opacity: 1; visibility: visible; }
 .clear-button:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
 html[lang="th"] .clear-button { font-family: "Manrope", sans-serif; }
 .operator-help { color: var(--muted); font-size: 12px; margin: 8px auto 0; max-width: 584px; text-align: left; }
 .operator-help summary { cursor: pointer; display: table; margin: 0 auto; padding: 5px 8px; }
-.operator-tools { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; padding: 9px 0 2px; }
-.operator-tools button { background: transparent; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); font-size: 12px; padding: 7px 10px; }
+.operator-tools { display: flex; flex-wrap: nowrap; gap: 7px; justify-content: flex-start; overflow-x: auto; padding: 9px 0 2px; scrollbar-width: none; }
+.operator-tools::-webkit-scrollbar { display: none; }
+.operator-tools.has-left-shadow { box-shadow: inset 10px 0 8px -8px var(--operator-edge-shadow); }
+.operator-tools.has-right-shadow { box-shadow: inset -10px 0 8px -8px var(--operator-edge-shadow); }
+.operator-tools.has-left-shadow.has-right-shadow { box-shadow: inset 10px 0 8px -8px var(--operator-edge-shadow), inset -10px 0 8px -8px var(--operator-edge-shadow); }
+.operator-tools button { background: transparent; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); flex: 0 0 auto; font-size: 12px; padding: 7px 10px; }
+.operator-tools button code { color: var(--muted); font-size: 11px; }
 .operator-tools button:hover { background: var(--line); }
 .operator-tools button:focus-visible, .operator-help summary:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
 .operator-examples { line-height: 1.8; margin: 8px 0 0; text-align: center; }
@@ -208,7 +216,7 @@ html[lang="th"] .clear-button { font-family: "Manrope", sans-serif; }
 .setting-hint { color: var(--muted); margin: 0; }
 .search-form.prompt-flash { animation: dodle-prompt-flash 900ms ease-out; }
 html.i18n-pending body { visibility: hidden; }
-.search-actions { display: flex; gap: 12px; justify-content: center; margin-top: 29px; }
+.search-actions { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
 .search-button, .lucky-button { border-radius: 6px; font-size: 14px; font-weight: 600; padding: 10px 16px; transition: background .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .search-button { background: var(--ink); border: 1px solid var(--ink); color: var(--paper); }
 .lucky-button { background: var(--paper); border: 1px solid var(--line); color: var(--ink); }
@@ -270,6 +278,7 @@ body.dark {
   --cream: #202124;
   --coral: #f1f3f4;
   --coral-deep: #ffffff;
+  --operator-edge-shadow: rgba(241, 243, 244, .48);
 }
 html.dark {
   --ink: #f1f3f4;
@@ -279,6 +288,7 @@ html.dark {
   --cream: #202124;
   --coral: #f1f3f4;
   --coral-deep: #ffffff;
+  --operator-edge-shadow: rgba(241, 243, 244, .48);
 }
 html.dark .search-form, body.dark .search-form { box-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
 html.dark .search-button, body.dark .search-button { background: #f1f3f4; border-color: #f1f3f4; color: #202124; }
