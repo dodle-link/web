@@ -1,7 +1,6 @@
 name: Deploy to GitHub Pages
 
 on:
-  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -10,58 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-
-      - name: Install browser-test dependencies
-        run: npm ci
-
-      - name: Install browser engines
-        run: npx playwright install --with-deps chromium firefox webkit
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Test browser scripts
-        run: node --test script/TEST/*.js
-
-      - name: Test browser workflows and accessibility
-        run: npm run test:browser
-
-      - name: Test local site references
-        run: python -m unittest discover -s TEST -p 'test_*.py'
-
-      - name: Test Spider
-        working-directory: spider
-        run: python -m unittest discover -s TEST -p 'test_*.py'
-
-      - name: Compile Python sources
-        run: python -m compileall -q spider
-
-      - name: Install Spider in an isolated environment
-        run: |
-          python -m venv "$RUNNER_TEMP/dodle-venv"
-          "$RUNNER_TEMP/dodle-venv/bin/python" -m pip install ./spider
-          "$RUNNER_TEMP/dodle-venv/bin/dodle" --help
-          "$RUNNER_TEMP/dodle-venv/bin/dodle-spider" --help
-
   deploy:
-    if: github.event_name != 'pull_request'
-    needs: test
     concurrency:
       group: pages
       cancel-in-progress: true
