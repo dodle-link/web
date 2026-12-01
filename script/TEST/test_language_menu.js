@@ -35,7 +35,7 @@ class Element {
   setAttribute(name, value) { this.attributes.set(name, value); }
   getAttribute(name) { return this.attributes.get(name) || null; }
   focus() { this.document.activeElement = this; }
-  closest(selector) { return selector === '.language-switcher' ? this.switcher : null; }
+  closest(selector) { return selector === '.option-switcher' ? this.switcher : null; }
 }
 
 function makeMenu() {

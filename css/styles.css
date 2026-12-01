@@ -148,12 +148,13 @@ body { background: var(--paper); color: var(--ink); }
 .language-label { color: var(--muted); font-size: 11px; }
 .language-toggle, .edition-toggle { background: transparent; border: 0; color: var(--ink); font-size: 13px; padding: 8px 18px 8px 0; position: relative; text-align: left; }
 .language-toggle::after, .edition-toggle::after { border-bottom: 1px solid currentColor; border-right: 1px solid currentColor; content: ""; height: 5px; pointer-events: none; position: absolute; right: 3px; top: 50%; transform: translateY(-50%) rotate(45deg); width: 5px; }
-.language-menu, .edition-menu { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 5px 14px rgba(32, 33, 36, .16); list-style: none; margin: 6px 0 0; min-width: 116px; padding: 5px; position: absolute; top: 100%; z-index: 2; }
+.language-menu, .edition-menu, .engine-menu { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 5px 14px rgba(32, 33, 36, .16); list-style: none; margin: 6px 0 0; min-width: 116px; padding: 5px; position: absolute; top: 100%; z-index: 2; }
 .language-menu { right: 0; }
 .edition-menu { left: 0; min-width: 190px; }
-.language-menu button, .edition-menu button { background: transparent; border: 0; border-radius: 4px; color: var(--ink); display: block; font-size: 12px; padding: 8px 10px; text-align: left; width: 100%; }
-.language-menu button:hover, .language-menu button[aria-selected="true"], .edition-menu button:hover, .edition-menu button[aria-selected="true"] { background: var(--line); }
-.language-toggle:focus-visible, .edition-toggle:focus-visible, .language-menu button:focus-visible, .edition-menu button:focus-visible { outline: 3px solid #8ab4f8; outline-offset: 3px; }
+.engine-menu { right: 0; }
+.language-menu button, .edition-menu button, .engine-menu button { background: transparent; border: 0; border-radius: 4px; color: var(--ink); display: block; font-size: 12px; padding: 8px 10px; text-align: left; width: 100%; }
+.language-menu button:hover, .language-menu button[aria-selected="true"], .edition-menu button:hover, .edition-menu button[aria-selected="true"], .engine-menu button:hover, .engine-menu button[aria-selected="true"] { background: var(--line); }
+.language-toggle:focus-visible, .edition-toggle:focus-visible, .engine-toggle:focus-visible, .language-menu button:focus-visible, .edition-menu button:focus-visible, .engine-menu button:focus-visible { outline: 3px solid #8ab4f8; outline-offset: 3px; }
 .theme-toggle { align-items: center; background: transparent; border: 0; border-radius: 999px; color: var(--ink); display: inline-grid; font: inherit; height: 38px; justify-items: center; padding: 0; width: 38px; }
 .theme-toggle-icon { align-items: center; display: grid; grid-area: 1 / 1; height: 20px; justify-items: center; width: 20px; }
 .theme-toggle-icon svg { height: 100%; width: 100%; }
@@ -208,8 +209,10 @@ html[lang="th"] .clear-button { font-family: "Manrope", sans-serif; }
 .search-settings-panel { border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 12px; margin: 8px auto 0; max-width: 380px; padding: 14px 16px; text-align: left; }
 .setting-row { align-items: center; color: var(--ink); display: flex; gap: 12px; justify-content: space-between; }
 .setting-check { cursor: pointer; justify-content: flex-start; }
-.search-settings select { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font: inherit; padding: 6px 8px; }
-.search-settings select:focus-visible, .search-settings input[type="checkbox"]:focus-visible, .history-clear:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+.engine-switcher { display: flex; position: relative; }
+.engine-toggle { background: transparent; border: 0; color: var(--ink); font: inherit; padding: 6px 18px 6px 8px; position: relative; text-align: right; white-space: nowrap; }
+.engine-toggle::after { border-bottom: 1px solid currentColor; border-right: 1px solid currentColor; content: ""; height: 5px; pointer-events: none; position: absolute; right: 5px; top: 50%; transform: translateY(-50%) rotate(45deg); width: 5px; }
+.engine-toggle:focus-visible, .search-settings input[type="checkbox"]:focus-visible, .history-clear:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
 .search-settings input[type="checkbox"] { accent-color: var(--ink); height: 16px; margin: 0; width: 16px; }
 .history-clear { background: transparent; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); font-size: 12px; justify-self: start; padding: 7px 12px; }
 .history-clear:hover { background: var(--line); }

@@ -1,7 +1,7 @@
 'use strict';
 
-window.initLanguageMenu = function initLanguageMenu(toggle, menu, options, onSelect) {
-  const switcher = toggle.closest('.language-switcher');
+window.initOptionMenu = function initOptionMenu(toggle, menu, options, valueAttribute, onSelect) {
+  const switcher = toggle.closest('.option-switcher');
 
   function selectedOption() {
     return options.find(option => option.getAttribute('aria-selected') === 'true') || options[0];
@@ -60,16 +60,21 @@ window.initLanguageMenu = function initLanguageMenu(toggle, menu, options, onSel
   options.forEach(option => {
     option.tabIndex = -1;
     option.addEventListener('click', () => {
-      onSelect(option.dataset.language);
+      options.forEach(item => item.setAttribute('aria-selected', String(item === option)));
+      onSelect(option.dataset[valueAttribute]);
       close(true);
     });
   });
 
   document.addEventListener('click', event => {
-    if (!event.target.closest('.language-switcher')) close();
+    if (!event.target.closest('.option-switcher')) close();
   });
 
   switcher.addEventListener('focusout', event => {
     if (!switcher.contains(event.relatedTarget)) close();
   });
+};
+
+window.initLanguageMenu = function initLanguageMenu(toggle, menu, options, onSelect) {
+  window.initOptionMenu(toggle, menu, options, 'language', onSelect);
 };

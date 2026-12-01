@@ -45,9 +45,12 @@ test('search field is focused on desktop and supports / and Escape', async ({ pa
 
 test('search settings change the destination and tab behaviour', async ({ page }) => {
   await page.locator('.search-settings summary').click();
-  await page.locator('#search-engine').selectOption('duckduckgo');
+  await page.locator('#search-engine').click();
+  await page.getByRole('option', { name: 'DuckDuckGo' }).click();
+  await expect(page.locator('#search-engine')).toHaveAccessibleName('Search engine DuckDuckGo');
   await page.locator('#search-new-tab').uncheck();
   await page.reload();
+  await expect(page.locator('[data-engine="duckduckgo"]')).toHaveAttribute('aria-selected', 'true');
   const form = await page.locator('#search-form').evaluate(element => ({
     action: element.action,
     hasTarget: element.hasAttribute('target')

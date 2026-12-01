@@ -227,14 +227,18 @@ function init() {
   });
   form.addEventListener('animationend', () => form.classList.remove('prompt-flash'));
 
-  const engineSelect = document.querySelector('#search-engine');
+  const engineToggle = document.querySelector('#search-engine');
+  const engineValue = document.querySelector('#search-engine-value');
+  const engineMenu = document.querySelector('#search-engine-menu');
+  const engineOptions = [...engineMenu.querySelectorAll('[data-engine]')];
   const newTabToggle = document.querySelector('#search-new-tab');
   const historyToggle = document.querySelector('#search-history-toggle');
   const historyClear = document.querySelector('.history-clear');
   const historyList = document.querySelector('#search-history');
 
   function applySearchTarget() {
-    form.action = searchEngines[engineSelect.value] || searchEngines.google;
+    const selectedEngine = engineOptions.find(option => option.getAttribute('aria-selected') === 'true')?.dataset.engine;
+    form.action = searchEngines[selectedEngine] || searchEngines.google;
     if (newTabToggle.checked) {
       form.setAttribute('target', '_blank');
       form.setAttribute('rel', 'noopener noreferrer');
@@ -264,16 +268,22 @@ function init() {
   }
 
   const storedEngine = readPreference('dodle-engine', 'google');
-  engineSelect.value = searchEngines[storedEngine] ? storedEngine : 'google';
+  function setEngine(engine, persist = true) {
+    const selectedEngine = searchEngines[engine] ? engine : 'google';
+    const selectedOption = engineOptions.find(option => option.dataset.engine === selectedEngine);
+    engineOptions.forEach(option => option.setAttribute('aria-selected', String(option === selectedOption)));
+    engineValue.textContent = selectedOption.textContent;
+    applySearchTarget();
+    if (persist) savePreference('dodle-engine', selectedEngine);
+  }
+
+  window.initOptionMenu(engineToggle, engineMenu, engineOptions, 'engine', engine => setEngine(engine));
+  setEngine(storedEngine, false);
   newTabToggle.checked = readPreference('dodle-newtab', 'on') === 'on';
   historyToggle.checked = readPreference('dodle-history-on', 'off') === 'on';
   applySearchTarget();
   renderHistory();
 
-  engineSelect.addEventListener('change', () => {
-    savePreference('dodle-engine', engineSelect.value);
-    applySearchTarget();
-  });
   newTabToggle.addEventListener('change', () => {
     savePreference('dodle-newtab', newTabToggle.checked ? 'on' : 'off');
     applySearchTarget();

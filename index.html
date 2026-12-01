@@ -36,7 +36,7 @@
           <span class="theme-toggle-icon theme-toggle-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></span>
           <span class="theme-toggle-icon theme-toggle-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 15.5A9 9 0 0 1 8.5 3.6 9 9 0 1 0 20.4 15.5Z"></path></svg></span>
         </button>
-        <div class="language-switcher">
+        <div class="language-switcher option-switcher">
           <button class="language-toggle" type="button" aria-haspopup="listbox" aria-controls="language-menu" aria-expanded="false" aria-label="Choose language">English</button>
           <ul class="language-menu" id="language-menu" role="listbox" aria-label="Choose language" hidden>
             <li><button type="button" role="option" aria-selected="true" data-language="en">English</button></li>
@@ -86,15 +86,18 @@
         <details class="search-settings">
           <summary data-i18n="settingsLabel">Search settings</summary>
           <div class="search-settings-panel">
-            <label class="setting-row" for="search-engine">
-              <span data-i18n="engineLabel">Search engine</span>
-              <select id="search-engine">
-                <option value="google">Google</option>
-                <option value="duckduckgo">DuckDuckGo</option>
-                <option value="brave">Brave Search</option>
-                <option value="bing">Bing</option>
-              </select>
-            </label>
+            <div class="setting-row">
+              <span id="search-engine-label" data-i18n="engineLabel">Search engine</span>
+              <div class="engine-switcher option-switcher">
+                <button class="engine-toggle" id="search-engine" type="button" aria-haspopup="listbox" aria-controls="search-engine-menu" aria-expanded="false" aria-labelledby="search-engine-label search-engine-value"><span id="search-engine-value">Google</span></button>
+                <ul class="engine-menu" id="search-engine-menu" role="listbox" aria-labelledby="search-engine-label" hidden>
+                  <li><button type="button" role="option" aria-selected="true" data-engine="google">Google</button></li>
+                  <li><button type="button" role="option" aria-selected="false" data-engine="duckduckgo">DuckDuckGo</button></li>
+                  <li><button type="button" role="option" aria-selected="false" data-engine="brave">Brave Search</button></li>
+                  <li><button type="button" role="option" aria-selected="false" data-engine="bing">Bing</button></li>
+                </ul>
+              </div>
+            </div>
             <label class="setting-row setting-check"><input type="checkbox" id="search-new-tab" checked /> <span data-i18n="newTabLabel">Open results in a new tab</span></label>
             <label class="setting-row setting-check"><input type="checkbox" id="search-history-toggle" /> <span data-i18n="historyLabel">Remember recent searches on this device</span></label>
             <button class="history-clear" type="button" hidden data-i18n="clearHistory">Clear recent searches</button>
