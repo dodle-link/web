@@ -46,6 +46,17 @@ test('search field is focused on desktop and supports / and Escape', async ({ pa
 test('search settings change the destination and tab behaviour', async ({ page }) => {
   await page.locator('.search-settings summary').click();
   await page.locator('#search-engine').click();
+  await page.locator('.engine-menu [data-engine="duckduckgo"]').hover();
+  const touchingRadii = await page.locator('.engine-menu [data-engine="google"]').evaluate(element => {
+    const style = getComputedStyle(element);
+    return [style.borderBottomLeftRadius, style.borderBottomRightRadius];
+  });
+  const hoveredRadii = await page.locator('.engine-menu [data-engine="duckduckgo"]').evaluate(element => {
+    const style = getComputedStyle(element);
+    return [style.borderTopLeftRadius, style.borderTopRightRadius];
+  });
+  expect(touchingRadii).toEqual(['0px', '0px']);
+  expect(hoveredRadii).toEqual(['0px', '0px']);
   await page.getByRole('option', { name: 'DuckDuckGo' }).click();
   await expect(page.locator('#search-engine')).toHaveAccessibleName('Search engine DuckDuckGo');
   await expect(page.locator('#search-engine-summary')).toHaveText('DuckDuckGo');

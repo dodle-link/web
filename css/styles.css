@@ -154,6 +154,10 @@ body { background: var(--paper); color: var(--ink); }
 .engine-menu { right: 0; }
 .language-menu button, .edition-menu button, .engine-menu button { background: transparent; border: 0; border-radius: 4px; color: var(--ink); display: block; font-size: 12px; padding: 8px 10px; text-align: left; width: 100%; }
 .language-menu button:hover, .language-menu button[aria-selected="true"], .edition-menu button:hover, .edition-menu button[aria-selected="true"], .engine-menu button:hover, .engine-menu button[aria-selected="true"] { background: var(--line); }
+:is(.language-menu, .edition-menu, .engine-menu) li:has(> button:hover) + li:has(> button[aria-selected="true"]) > button,
+:is(.language-menu, .edition-menu, .engine-menu) li:has(> button[aria-selected="true"]) + li:has(> button:hover) > button { border-top-left-radius: 0; border-top-right-radius: 0; }
+:is(.language-menu, .edition-menu, .engine-menu) li:has(> button:hover):has(+ li > button[aria-selected="true"]) > button,
+:is(.language-menu, .edition-menu, .engine-menu) li:has(> button[aria-selected="true"]):has(+ li > button:hover) > button { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .language-toggle:focus-visible, .edition-toggle:focus-visible, .engine-toggle:focus-visible, .language-menu button:focus-visible, .edition-menu button:focus-visible, .engine-menu button:focus-visible { outline: 3px solid #8ab4f8; outline-offset: 3px; }
 .theme-toggle { align-items: center; background: transparent; border: 0; border-radius: 999px; color: var(--ink); display: inline-grid; font: inherit; height: 38px; justify-items: center; padding: 0; width: 38px; }
 .theme-toggle-icon { align-items: center; display: grid; grid-area: 1 / 1; height: 20px; justify-items: center; width: 20px; }
