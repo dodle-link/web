@@ -48,9 +48,11 @@ test('search settings change the destination and tab behaviour', async ({ page }
   await page.locator('#search-engine').click();
   await page.getByRole('option', { name: 'DuckDuckGo' }).click();
   await expect(page.locator('#search-engine')).toHaveAccessibleName('Search engine DuckDuckGo');
+  await expect(page.locator('#search-engine-summary')).toHaveText('DuckDuckGo');
   await page.locator('#search-new-tab').uncheck();
   await page.reload();
   await expect(page.locator('[data-engine="duckduckgo"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#search-engine-summary')).toHaveText('DuckDuckGo');
   const form = await page.locator('#search-form').evaluate(element => ({
     action: element.action,
     hasTarget: element.hasAttribute('target')
@@ -77,9 +79,9 @@ test('recent searches are opt-in and can be cleared', async ({ page }) => {
 });
 
 test('an operator already in the query is selected instead of duplicated', async ({ page }) => {
-  await page.locator('.operator-help summary').click();
+  await page.locator('.operator-help > summary').click();
   await page.locator('#search-input').fill('site:example.com report');
-  await page.getByRole('button', { name: 'Site', exact: true }).click();
+  await page.locator('[data-insert-operator="site:"]').click();
   await expect(page.locator('.search-status')).toHaveText('That operator is already in your search.');
   await expect(page.locator('#search-input')).toHaveValue('site:example.com report');
 });
@@ -95,7 +97,7 @@ test('operator chips do not focus the search field on touch devices', async ({ p
 
   const input = page.locator('#search-input');
   const siteChip = page.locator('[data-insert-operator="site:"]');
-  await page.locator('.operator-help summary').click();
+  await page.locator('.operator-help > summary').click();
   await siteChip.click();
   await expect(input).not.toBeFocused();
 
@@ -104,20 +106,31 @@ test('operator chips do not focus the search field on touch devices', async ({ p
   await expect(input).not.toBeFocused();
 });
 
-test('operator chips stay on one row and scroll horizontally', async ({ page }) => {
-  await page.locator('.operator-help summary').click();
-  const tools = page.locator('.operator-tools');
-  const initial = await tools.evaluate(element => ({
+test('common operators wrap and additional operators are expandable', async ({ page }) => {
+  await page.locator('.operator-help > summary').click();
+  const tools = page.locator('.operator-tools-common');
+  const commonLayout = await tools.evaluate(element => ({
     flexWrap: getComputedStyle(element).flexWrap,
+    justifyContent: getComputedStyle(element).justifyContent,
     clientWidth: element.clientWidth,
     scrollWidth: element.scrollWidth
   }));
 
-  expect(initial.flexWrap).toBe('nowrap');
-  expect(initial.scrollWidth).toBeGreaterThan(initial.clientWidth);
-  await tools.evaluate(element => { element.scrollLeft = element.scrollWidth; });
-  await expect.poll(() => tools.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
-  await expect(tools).toHaveClass(/has-left-shadow/);
+  expect(commonLayout.flexWrap).toBe('wrap');
+  expect(commonLayout.justifyContent).toBe('center');
+  expect(commonLayout.scrollWidth).toBeLessThanOrEqual(commonLayout.clientWidth);
+  await page.locator('.operator-more summary').click();
+  await expect(page.locator('.operator-tools-advanced button')).toHaveCount(7);
+  await expect(page.locator('#operator-support-note')).toContainText('Google');
+});
+
+test('stored recent searches remain clearable when history is disabled', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('dodle-history', JSON.stringify(['climate'])));
+  await page.reload();
+  await page.locator('.search-settings summary').click();
+  await expect(page.locator('.history-clear')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear recent searches' }).click();
+  await expect(page.locator('.history-clear')).toBeHidden();
 });
 
 test('previews the interpreted query and blocks incomplete operators', async ({ page }) => {
@@ -136,6 +149,9 @@ test('previews the interpreted query and blocks incomplete operators', async ({ 
   await input.fill('site:');
   await expect(page.locator('.search-status')).toHaveText('Add a value after the operator before searching.');
   await expect(search).toBeDisabled();
+  await input.fill('before opt-in');
+  await expect(search).toBeEnabled();
+  await input.fill('site:');
   await input.press('Enter');
   await expect(search).toBeDisabled();
 });

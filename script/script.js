@@ -51,6 +51,13 @@ function init() {
   const languageToggle = document.querySelector('.language-toggle');
   const languageMenu = document.querySelector('.language-menu');
   const languageOptions = [...document.querySelectorAll('[data-language]')];
+  const operatorExample = document.querySelector('#operator-example');
+  const operatorSupportNote = document.querySelector('#operator-support-note');
+  const engineToggle = document.querySelector('#search-engine');
+  const engineValue = document.querySelector('#search-engine-value');
+  const engineMenu = document.querySelector('#search-engine-menu');
+  const engineOptions = [...engineMenu.querySelectorAll('[data-engine]')];
+  const engineSummary = document.querySelector('#search-engine-summary');
   let currentLanguage = 'en';
   let hasGeneratedPrompt = false;
   const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -98,6 +105,7 @@ function init() {
       if (translation[key]) element.title = translation[key];
     });
     input.placeholder = translation.searchPlaceholder;
+    operatorSupportNote.textContent = translation.operatorAdvancedHint.replace('{engine}', engineValue.textContent);
     luckyButton.textContent = hasGeneratedPrompt ? translation.curiousAgain : translation.curiousButton;
     clearButton.setAttribute('aria-label', translation.clear);
     languageToggle.textContent = languageOptions.find(option => option.dataset.language === selectedLanguage).textContent;
@@ -122,7 +130,7 @@ function init() {
   }
 
   function isIncompleteOperatorQuery(value) {
-    return /^(?:site|filetype|after|before|intitle|inurl|intext|define):|-|""$/i.test(value.trim());
+    return /^(?:(?:site|filetype|after|before|intitle|inurl|intext|define):|-|"")$/i.test(value.trim());
   }
 
   function updateSearchPreview() {
@@ -142,36 +150,6 @@ function init() {
     }
   }
 
-  const operatorExamples = document.querySelector('.operator-examples');
-  const operatorExample = operatorExamples.querySelector('code');
-  const operatorExampleSeparator = operatorExamples.querySelector('.operator-example-separator');
-  const secondaryOperatorExample = operatorExamples.querySelectorAll('code')[1];
-  const operatorTools = document.querySelector('.operator-tools');
-  let previousPointerX = null;
-
-  function updateOperatorShadows() {
-    const maxScrollLeft = operatorTools.scrollWidth - operatorTools.clientWidth;
-    operatorTools.classList.toggle('has-left-shadow', operatorTools.scrollLeft > 0);
-    operatorTools.classList.toggle('has-right-shadow', maxScrollLeft > 1 && operatorTools.scrollLeft < maxScrollLeft - 1);
-  }
-
-  operatorTools.addEventListener('scroll', updateOperatorShadows, { passive: true });
-  document.querySelector('.operator-help').addEventListener('toggle', updateOperatorShadows);
-  window.addEventListener('resize', updateOperatorShadows);
-  updateOperatorShadows();
-
-  operatorTools.addEventListener('pointerenter', event => {
-    previousPointerX = event.pointerType === 'mouse' ? event.clientX : null;
-  });
-  operatorTools.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse') return;
-    if (previousPointerX !== null) operatorTools.scrollLeft += event.clientX - previousPointerX;
-    previousPointerX = event.clientX;
-  });
-  operatorTools.addEventListener('pointerleave', () => {
-    previousPointerX = null;
-  });
-
   input.addEventListener('input', () => {
     updateClearButton();
     updateSearchPreview();
@@ -180,8 +158,6 @@ function init() {
     button.addEventListener('click', () => {
       const insertion = button.dataset.insertOperator;
       operatorExample.textContent = button.dataset.example;
-      operatorExampleSeparator.hidden = true;
-      secondaryOperatorExample.hidden = true;
       if (hasSearchOperator(input.value, insertion)) {
         const existing = findSearchOperator(input.value, insertion);
         searchStatus.textContent = text().operatorPresent;
@@ -227,10 +203,6 @@ function init() {
   });
   form.addEventListener('animationend', () => form.classList.remove('prompt-flash'));
 
-  const engineToggle = document.querySelector('#search-engine');
-  const engineValue = document.querySelector('#search-engine-value');
-  const engineMenu = document.querySelector('#search-engine-menu');
-  const engineOptions = [...engineMenu.querySelectorAll('[data-engine]')];
   const newTabToggle = document.querySelector('#search-new-tab');
   const historyToggle = document.querySelector('#search-history-toggle');
   const historyClear = document.querySelector('.history-clear');
@@ -273,6 +245,8 @@ function init() {
     const selectedOption = engineOptions.find(option => option.dataset.engine === selectedEngine);
     engineOptions.forEach(option => option.setAttribute('aria-selected', String(option === selectedOption)));
     engineValue.textContent = selectedOption.textContent;
+    engineSummary.textContent = selectedOption.textContent;
+    operatorSupportNote.textContent = text().operatorAdvancedHint.replace('{engine}', engineSummary.textContent);
     applySearchTarget();
     if (persist) savePreference('dodle-engine', selectedEngine);
   }

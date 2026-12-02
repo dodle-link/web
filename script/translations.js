@@ -11,6 +11,18 @@ window.dodleTranslations = {
 };
 
 for (const [language, entries] of Object.entries({
+    en: { operatorHelp: 'Add a filter', operatorCommon: 'Common filters', operatorMore: 'More operators', operatorAdvanced: 'Additional search operators', operatorExamples: 'Try:', operatorAdvancedHint: 'Support for these operators may vary with {engine}.', historyHint: 'Only saved when enabled. Stored on this device.' },
+    ja: { operatorHelp: '検索フィルターを追加', operatorCommon: 'よく使うフィルター', operatorMore: 'その他の演算子', operatorAdvanced: 'その他の検索演算子', operatorExamples: '例:', operatorAdvancedHint: 'これらの演算子の対応状況は{engine}によって異なります。', historyHint: '有効にした場合のみ、このデバイスに保存されます。' },
+    zh: { operatorHelp: '添加筛选条件', operatorCommon: '常用筛选条件', operatorMore: '更多运算符', operatorAdvanced: '其他搜索运算符', operatorExamples: '试试：', operatorAdvancedHint: '{engine} 对这些运算符的支持可能不同。', historyHint: '仅在启用后保存到此设备。' },
+    th: { operatorHelp: 'เพิ่มตัวกรอง', operatorCommon: 'ตัวกรองที่ใช้บ่อย', operatorMore: 'ตัวดำเนินการเพิ่มเติม', operatorAdvanced: 'ตัวดำเนินการค้นหาเพิ่มเติม', operatorExamples: 'ลองใช้:', operatorAdvancedHint: '{engine} อาจรองรับตัวดำเนินการเหล่านี้แตกต่างกัน', historyHint: 'บันทึกไว้ในอุปกรณ์นี้เมื่อเปิดใช้เท่านั้น' },
+    ko: { operatorHelp: '검색 필터 추가', operatorCommon: '자주 쓰는 필터', operatorMore: '더 많은 연산자', operatorAdvanced: '추가 검색 연산자', operatorExamples: '예:', operatorAdvancedHint: '이 연산자는 {engine}에서 지원 여부가 다를 수 있어요.', historyHint: '사용 설정한 경우에만 이 기기에 저장됩니다.' },
+    fr: { operatorHelp: 'Ajouter un filtre', operatorCommon: 'Filtres courants', operatorMore: 'Plus d’opérateurs', operatorAdvanced: 'Autres opérateurs de recherche', operatorExamples: 'Exemple :', operatorAdvancedHint: 'La prise en charge de ces opérateurs varie selon {engine}.', historyHint: 'Enregistrées sur cet appareil uniquement si cette option est activée.' },
+    de: { operatorHelp: 'Filter hinzufügen', operatorCommon: 'Häufige Filter', operatorMore: 'Weitere Operatoren', operatorAdvanced: 'Weitere Suchoperatoren', operatorExamples: 'Beispiel:', operatorAdvancedHint: 'Die Unterstützung dieser Operatoren kann bei {engine} variieren.', historyHint: 'Nur bei Aktivierung auf diesem Gerät gespeichert.' }
+})) {
+    Object.assign(window.dodleTranslations[language], entries);
+}
+
+for (const [language, entries] of Object.entries({
     en: { searchingLabel: 'Searching:', operatorNeedsValue: 'Add a value after the operator before searching.' },
     ja: { searchingLabel: '検索内容:', operatorNeedsValue: '検索する前に演算子の後へ値を入力してください。' },
     zh: { searchingLabel: '搜索内容：', operatorNeedsValue: '请先在运算符后输入内容再搜索。' },
