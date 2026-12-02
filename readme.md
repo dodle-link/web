@@ -23,7 +23,7 @@ served from this repository and does not load browser assets from
 - Keyboard shortcuts: `/` focuses the search field and `Esc` clears it
 - Installable with a network-first service worker (`sw.js`) that serves the cached shell when offline
 - A shared theme toggle and footer navigation across secondary pages, and a localized `404.html`
-- Search operator controls and interpretation of supported natural-language queries
+- Engine-aware interpretation of natural-language search filters
 - An "I'm Feeling Curious" shortcut that fills the search field with a localized prompt, drawing topic-and-pattern combinations without replacement until each language's set is exhausted
 - Search results open in a new tab
 - The local Noe pixel responds to pointer, keyboard, scroll, touch, and focus activity through a browser-side agent

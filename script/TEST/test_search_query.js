@@ -54,13 +54,6 @@ test('preserves explicit operators', () => {
   assert.equal(context.interpretQuery('define:serendipity'), 'define:serendipity');
 });
 
-test('detects an existing operator without matching ordinary words', () => {
-  assert.equal(context.hasSearchOperator('site:example.com climate', 'site:'), true);
-  assert.equal(context.hasSearchOperator('site:example.com climate', 'filetype:'), false);
-  assert.equal(context.hasSearchOperator('research:climate', 'site:'), false);
-  assert.equal(context.hasSearchOperator('climate -weather', '-'), false);
-});
-
 test('does not rewrite filenames or ordinary file-type mentions', () => {
   assert.equal(context.interpretQuery('report.pdf'), 'report.pdf');
   assert.equal(context.interpretQuery('PDF accessibility'), 'PDF accessibility');
@@ -68,6 +61,7 @@ test('does not rewrite filenames or ordinary file-type mentions', () => {
 });
 
 test('converts clear natural-language file-type requests', () => {
+  assert.equal(context.interpretQuery('research pdf'), 'research filetype:pdf');
   assert.equal(context.interpretQuery('climate report pdf files'), 'climate report filetype:pdf');
   assert.equal(context.interpretQuery('climate report as pdf'), 'climate report filetype:pdf');
 });
@@ -80,6 +74,46 @@ test('preserves quoted phrases', () => {
 test('keeps existing natural-language operator conversions', () => {
   assert.equal(context.interpretQuery('reports after 2020'), 'reports after:2020-01-01');
   assert.equal(context.interpretQuery('birds without cats'), 'birds -cats');
+});
+
+test('converts clear natural-language requests for every search filter', () => {
+  const examples = [
+    ['climate on example.com', 'climate site:example.com'],
+    ['birds without cats', 'birds -cats'],
+    ['exact phrase climate change', '"climate change"'],
+    ['research pdf', 'research filetype:pdf'],
+    ['reports after 2020', 'reports after:2020-01-01'],
+    ['reports before 2020-12-31', 'reports before:2020-12-31'],
+    ['climate in the title research', 'climate intitle:research'],
+    ['climate in the URL example.com', 'climate inurl:example.com'],
+    ['climate in the text accessibility', 'climate intext:accessibility'],
+    ['define serendipity', 'define:serendipity']
+  ];
+
+  for (const [input, expected] of examples) {
+    assert.equal(context.interpretQuery(input), expected, input);
+  }
+});
+
+test('adapts interpreted filters to each search engine', () => {
+  const examples = [
+    ['research pdf', 'en', 'duckduckgo', 'research filetype:pdf'],
+    ['climate in the title research', 'en', 'duckduckgo', 'climate intitle:research'],
+    ['climate in the URL example.com', 'en', 'duckduckgo', 'climate inurl:example.com'],
+    ['climate in the text accessibility', 'en', 'duckduckgo', 'climate in the text accessibility'],
+    ['reports after 2020', 'en', 'duckduckgo', 'reports after 2020-01-01'],
+    ['climate in the text accessibility', 'en', 'brave', 'climate inbody:accessibility'],
+    ['climate in the URL example.com', 'en', 'brave', 'climate in the URL example.com'],
+    ['birds without cats', 'en', 'bing', 'birds NOT cats'],
+    ['climate in the text accessibility', 'en', 'bing', 'climate inbody:accessibility'],
+    ['inurl:', 'en', 'bing', 'in the URL'],
+    ['reports after 2020', 'en', 'bing', 'reports after 2020-01-01'],
+    ['define serendipity', 'en', 'bing', 'define serendipity']
+  ];
+
+  for (const [input, language, engine, expected] of examples) {
+    assert.equal(context.interpretQuery(input, language, engine), expected, `${engine}: ${input}`);
+  }
 });
 
 test('translates common search phrasing for every non-English locale', () => {

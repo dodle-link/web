@@ -25,6 +25,12 @@ const searchEngines = {
   brave: 'https://search.brave.com/search',
   bing: 'https://www.bing.com/search'
 };
+const searchEngineOperators = {
+  google: { site: 'site', filetype: 'filetype', after: 'after', before: 'before', intitle: 'intitle', inurl: 'inurl', intext: 'intext', define: 'define', exclude: '-' },
+  duckduckgo: { site: 'site', filetype: 'filetype', intitle: 'intitle', inurl: 'inurl', exclude: '-' },
+  brave: { site: 'site', filetype: 'filetype', intitle: 'intitle', intext: 'inbody', exclude: '-' },
+  bing: { site: 'site', filetype: 'filetype', intitle: 'intitle', intext: 'inbody', exclude: 'NOT' }
+};
 const historyKey = 'dodle-history';
 const historyLimit = 8;
 
@@ -51,8 +57,6 @@ function init() {
   const languageToggle = document.querySelector('.language-toggle');
   const languageMenu = document.querySelector('.language-menu');
   const languageOptions = [...document.querySelectorAll('[data-language]')];
-  const operatorExample = document.querySelector('#operator-example');
-  const operatorSupportNote = document.querySelector('#operator-support-note');
   const engineToggle = document.querySelector('#search-engine');
   const engineValue = document.querySelector('#search-engine-value');
   const engineMenu = document.querySelector('#search-engine-menu');
@@ -105,7 +109,6 @@ function init() {
       if (translation[key]) element.title = translation[key];
     });
     input.placeholder = translation.searchPlaceholder;
-    operatorSupportNote.textContent = translation.operatorAdvancedHint.replace('{engine}', engineValue.textContent);
     luckyButton.textContent = hasGeneratedPrompt ? translation.curiousAgain : translation.curiousButton;
     clearButton.setAttribute('aria-label', translation.clear);
     languageToggle.textContent = languageOptions.find(option => option.dataset.language === selectedLanguage).textContent;
@@ -129,14 +132,25 @@ function init() {
     clearButton.classList.toggle('visible', input.value.length > 0);
   }
 
-  function isIncompleteOperatorQuery(value) {
-    return /^(?:(?:site|filetype|after|before|intitle|inurl|intext|define):|-|"")$/i.test(value.trim());
+  function isIncompleteOperatorQuery(value, engine) {
+    const query = value.trim();
+    const operatorMatch = /^(site|filetype|after|before|intitle|inurl|intext|define):$/i.exec(query);
+    if (operatorMatch) {
+      const supportedOperators = searchEngineOperators[engine] || searchEngineOperators.google;
+      return Boolean(supportedOperators[operatorMatch[1].toLowerCase()]);
+    }
+    return /^(?:-|"")$/i.test(query);
+  }
+
+  function selectedSearchEngine() {
+    return engineOptions.find(option => option.getAttribute('aria-selected') === 'true')?.dataset.engine || 'google';
   }
 
   function updateSearchPreview() {
     const query = input.value.trim();
-    const interpretedQuery = interpretQuery(input.value, currentLanguage);
-    const incomplete = isIncompleteOperatorQuery(query);
+    const engine = selectedSearchEngine();
+    const interpretedQuery = interpretQuery(input.value, currentLanguage, engine);
+    const incomplete = isIncompleteOperatorQuery(query, engine);
     searchPreview.hidden = !query || interpretedQuery === query;
     searchPreviewQuery.textContent = interpretedQuery;
     searchButton.disabled = incomplete;
@@ -153,31 +167,6 @@ function init() {
   input.addEventListener('input', () => {
     updateClearButton();
     updateSearchPreview();
-  });
-  document.querySelectorAll('[data-insert-operator]').forEach(button => {
-    button.addEventListener('click', () => {
-      const insertion = button.dataset.insertOperator;
-      operatorExample.textContent = button.dataset.example;
-      if (hasSearchOperator(input.value, insertion)) {
-        const existing = findSearchOperator(input.value, insertion);
-        searchStatus.textContent = text().operatorPresent;
-        if (hasFinePointer) input.focus();
-        input.setSelectionRange(existing.start, existing.end);
-        return;
-      }
-
-      searchStatus.textContent = '';
-      const start = input.selectionStart ?? input.value.length;
-      const end = input.selectionEnd ?? input.value.length;
-      const before = input.value.slice(0, start);
-      const separator = before && !/\s$/.test(before) ? ' ' : '';
-      input.value = `${before}${separator}${insertion}${input.value.slice(end)}`;
-      const cursor = before.length + separator.length + insertion.length + Number(button.dataset.insertCursor || 0);
-      input.setSelectionRange(cursor, cursor);
-      updateClearButton();
-      updateSearchPreview();
-      if (hasFinePointer) input.focus();
-    });
   });
   clearButton.addEventListener('click', () => {
     input.value = '';
@@ -246,8 +235,8 @@ function init() {
     engineOptions.forEach(option => option.setAttribute('aria-selected', String(option === selectedOption)));
     engineValue.textContent = selectedOption.textContent;
     engineSummary.textContent = selectedOption.textContent;
-    operatorSupportNote.textContent = text().operatorAdvancedHint.replace('{engine}', engineSummary.textContent);
     applySearchTarget();
+    updateSearchPreview();
     if (persist) savePreference('dodle-engine', selectedEngine);
   }
 
@@ -297,7 +286,7 @@ function init() {
     }
     searchStatus.textContent = '';
     const query = input.value.trim();
-    searchQuery.value = interpretQuery(input.value, currentLanguage);
+    searchQuery.value = interpretQuery(input.value, currentLanguage, selectedSearchEngine());
     if (historyToggle.checked && query) {
       savePreference(historyKey, JSON.stringify([query, ...loadHistory().filter(item => item !== query)].slice(0, historyLimit)));
       renderHistory();
@@ -365,28 +354,36 @@ const localizedQueryRules = {
   ]
 };
 
-function interpretQuery(value, language = 'en') {
+function interpretQuery(value, language = 'en', engine = 'google') {
   let query = value.trim();
   if (!query) return query;
 
   // drop conversational wrappers so the rest of the operators can match cleanly
   query = query.replace(/^(?:please\s+)?(?:can you\s+)?(?:search for|look up|find me|find|show me|tell me about)\s+/gi, '');
+  query = query.replace(/\bexact phrase\s+(.+)$/i, (_, phrase) => `"${phrase.replace(/^["']|["']$/g, '')}"`);
 
   if (/["']/.test(query)) {
-    return query.replace(/\s+/g, ' ').trim();
+    return adaptQueryForEngine(query.replace(/\s+/g, ' ').trim(), engine);
   }
 
   for (const [pattern, replacement] of localizedQueryRules[language] || []) {
     query = query.replace(pattern, replacement);
   }
 
-  if (/(?:^|\s)(?:site|filetype|after|before|define|intitle|inurl):/i.test(query)) {
-    return query.replace(/\s+/g, ' ').trim();
+  if (/(?:^|\s)(?:site|filetype|after|before|define|intitle|inurl|intext):/i.test(query)) {
+    return adaptQueryForEngine(query.replace(/\s+/g, ' ').trim(), engine);
   }
 
   query = query.replace(/\b(?:on|from|at)\s+([\w-]+(?:\.[\w-]+)+)\b/gi, 'site:$1');
+  query = query.replace(/\bin (?:the )?title\s+(.+)$/gi, 'intitle:$1');
+  query = query.replace(/\bin (?:the )?url\s+(.+)$/gi, 'inurl:$1');
+  query = query.replace(/\bin (?:the )?text\s+(.+)$/gi, 'intext:$1');
   query = query.replace(/\b(pdf|docx?|xlsx?|pptx?|csv|txt)\s+(?:files?|documents?|format)\b/gi, (_, extension) => `filetype:${extension.toLowerCase()}`);
   query = query.replace(/\bas\s+(pdf|docx?|xlsx?|pptx?|csv|txt)\b/gi, (_, extension) => `filetype:${extension.toLowerCase()}`);
+  query = query.replace(/(\s+)(pdf|docx?|xlsx?|pptx?|csv|txt)$/i, (match, separator, extension, offset) => {
+    const precedingText = query.slice(0, offset);
+    return /\b(?:meaning|definition)\s+of\s*$/i.test(precedingText) ? match : `${separator}filetype:${extension.toLowerCase()}`;
+  });
 
   // support both bare years and full dates for after/before
   query = query.replace(/\bafter\s+(\d{4}-\d{2}-\d{2})\b/gi, 'after:$1');
@@ -398,19 +395,39 @@ function interpretQuery(value, language = 'en') {
   query = query.replace(/\bdefine\s+([\w\s]+)$/gi, 'define:$1');
   query = query.replace(/\s+or\s+/gi, ' OR ');
 
+  return adaptQueryForEngine(query.replace(/\s+/g, ' ').trim(), engine);
+}
+
+function adaptQueryForEngine(query, engine) {
+  const operators = searchEngineOperators[engine] || searchEngineOperators.google;
+  const fallbacks = {
+    after: 'after',
+    before: 'before',
+    inurl: 'in the URL',
+    intext: 'in the text',
+    define: 'define'
+  };
+
+  for (const operator of ['site', 'filetype', 'after', 'before', 'intitle', 'inurl', 'intext', 'define']) {
+    const incompleteExpression = new RegExp(`(^|\\s)${operator}:(?=\\s|$)`, 'gi');
+    query = query.replace(incompleteExpression, (match, separator) => {
+      const syntax = operators[operator];
+      return syntax ? `${separator}${syntax}:` : `${separator}${fallbacks[operator]}`;
+    });
+
+    const expression = new RegExp(`(^|\\s)${operator}:([^\\s]+)`, 'gi');
+    query = query.replace(expression, (match, separator, value) => {
+      const syntax = operators[operator];
+      return syntax
+        ? `${separator}${syntax}:${value}`
+        : `${separator}${fallbacks[operator]} ${value}`;
+    });
+  }
+
+  if (operators.exclude === 'NOT') {
+    query = query.replace(/(^|\s)-(?=\S)/g, '$1NOT ');
+  }
+
   return query.replace(/\s+/g, ' ').trim();
-}
-
-function findSearchOperator(query, operator) {
-  if (!operator.endsWith(':')) return null;
-  const escapedOperator = operator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = new RegExp(`(?:^|\\s)${escapedOperator}`, 'i').exec(query);
-  if (!match) return null;
-  const start = match.index + match[0].length - operator.length;
-  return { start, end: start + operator.length };
-}
-
-function hasSearchOperator(query, operator) {
-  return findSearchOperator(query, operator) !== null;
 }
 

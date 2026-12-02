@@ -190,19 +190,6 @@ h1#page-title {
 .clear-button.visible { opacity: 1; visibility: visible; }
 .clear-button:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
 html[lang="th"] .clear-button { font-family: "Manrope", sans-serif; }
-.operator-help { color: var(--muted); font-size: 12px; margin: 8px auto 0; max-width: 584px; text-align: left; }
-.operator-help summary { cursor: pointer; display: table; margin: 0 auto; padding: 5px 8px; }
-.operator-tools { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; padding: 9px 0 2px; }
-.operator-tools button { background: transparent; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); flex: 0 0 auto; font-size: 12px; padding: 7px 10px; }
-.operator-tools button code { color: var(--muted); font-size: 11px; }
-.operator-tools button:hover { background: var(--line); }
-.operator-tools button:focus-visible, .operator-help summary:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
-.operator-more { margin-top: 6px; }
-.operator-more summary { cursor: pointer; display: table; padding: 4px 0; }
-.operator-more summary:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
-.operator-support-note { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 3px 0 0; text-align: center; }
-.operator-examples { color: var(--muted); line-height: 1.8; margin: 8px 0 0; text-align: center; }
-.operator-examples code { color: var(--ink); font-size: 11px; }
 .search-settings { color: var(--muted); font-size: 12px; margin: 2px auto 0; max-width: 584px; }
 .search-settings summary { align-items: center; cursor: pointer; display: flex; gap: 6px; justify-content: center; margin: 0 auto; padding: 5px 8px; }
 .settings-engine-summary { color: var(--ink); font-weight: 600; }
@@ -347,9 +334,8 @@ html.dark .lucky-button:hover, body.dark .lucky-button:hover { background: #3031
   .theme-toggle { height: 44px; width: 44px; }
   .language-toggle, .edition-toggle { min-height: 44px; }
   .clear-button { margin: -5px -12px -5px 0; min-height: 44px; min-width: 44px; }
-  .operator-tools button { min-height: 44px; padding: 10px 14px; }
   .search-button, .lucky-button { min-height: 44px; }
-  .search-settings summary, .operator-help summary, .operator-more summary { min-height: 44px; }
+  .search-settings summary { min-height: 44px; }
   .engine-toggle { min-height: 44px; }
   .history-clear, .ideas-retry { min-height: 44px; }
   .language-menu button, .edition-menu button { padding: 12px 10px; }

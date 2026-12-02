@@ -60,6 +60,30 @@ test('search settings change the destination and tab behaviour', async ({ page }
   expect(form).toEqual({ action: 'https://duckduckgo.com/', hasTarget: false });
 });
 
+test('search preview adapts filters to the selected engine', async ({ page }) => {
+  const input = page.locator('#search-input');
+  const preview = page.locator('.search-preview');
+  await input.fill('climate in the text accessibility');
+  await expect(preview).toHaveText('Searching: climate intext:accessibility');
+
+  await page.locator('.search-settings summary').click();
+  await page.locator('#search-engine').click();
+  await page.getByRole('option', { name: 'Brave Search' }).click();
+  await expect(preview).toHaveText('Searching: climate inbody:accessibility');
+
+  await page.locator('#search-engine').click();
+  await page.getByRole('option', { name: 'Bing' }).click();
+  await expect(preview).toHaveText('Searching: climate inbody:accessibility');
+  await input.fill('inurl:');
+  await expect(preview).toHaveText('Searching: in the URL');
+  await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeEnabled();
+
+  await page.locator('#search-engine').click();
+  await page.getByRole('option', { name: 'DuckDuckGo' }).click();
+  await expect(preview).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeDisabled();
+});
+
 test('recent searches are opt-in and can be cleared', async ({ page }) => {
   await page.locator('#search-form').evaluate(form => {
     form.addEventListener('submit', event => event.preventDefault());
@@ -78,52 +102,6 @@ test('recent searches are opt-in and can be cleared', async ({ page }) => {
   await expect(page.locator('.search-status')).toHaveText('Recent searches cleared.');
 });
 
-test('an operator already in the query is selected instead of duplicated', async ({ page }) => {
-  await page.locator('.operator-help > summary').click();
-  await page.locator('#search-input').fill('site:example.com report');
-  await page.locator('[data-insert-operator="site:"]').click();
-  await expect(page.locator('.search-status')).toHaveText('That operator is already in your search.');
-  await expect(page.locator('#search-input')).toHaveValue('site:example.com report');
-});
-
-test('operator chips do not focus the search field on touch devices', async ({ page }) => {
-  await page.addInitScript(() => {
-    const nativeMatchMedia = window.matchMedia.bind(window);
-    window.matchMedia = query => query === '(hover: hover) and (pointer: fine)'
-      ? { matches: false }
-      : nativeMatchMedia(query);
-  });
-  await page.reload();
-
-  const input = page.locator('#search-input');
-  const siteChip = page.locator('[data-insert-operator="site:"]');
-  await page.locator('.operator-help > summary').click();
-  await siteChip.click();
-  await expect(input).not.toBeFocused();
-
-  await input.fill('site:example.com report');
-  await siteChip.click();
-  await expect(input).not.toBeFocused();
-});
-
-test('common operators wrap and additional operators are expandable', async ({ page }) => {
-  await page.locator('.operator-help > summary').click();
-  const tools = page.locator('.operator-tools-common');
-  const commonLayout = await tools.evaluate(element => ({
-    flexWrap: getComputedStyle(element).flexWrap,
-    justifyContent: getComputedStyle(element).justifyContent,
-    clientWidth: element.clientWidth,
-    scrollWidth: element.scrollWidth
-  }));
-
-  expect(commonLayout.flexWrap).toBe('wrap');
-  expect(commonLayout.justifyContent).toBe('center');
-  expect(commonLayout.scrollWidth).toBeLessThanOrEqual(commonLayout.clientWidth);
-  await page.locator('.operator-more summary').click();
-  await expect(page.locator('.operator-tools-advanced button')).toHaveCount(7);
-  await expect(page.locator('#operator-support-note')).toContainText('Google');
-});
-
 test('stored recent searches remain clearable when history is disabled', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('dodle-history', JSON.stringify(['climate'])));
   await page.reload();
@@ -136,8 +114,16 @@ test('stored recent searches remain clearable when history is disabled', async (
 test('previews the interpreted query and blocks incomplete operators', async ({ page }) => {
   const input = page.locator('#search-input');
   const search = page.getByRole('button', { name: 'Search', exact: true });
+  await expect(page.locator('.operator-help')).toHaveCount(0);
   await input.fill('The tools and methods used in Street Art');
   await expect(page.locator('.search-preview')).toBeHidden();
+
+  await input.fill('research pdf');
+  await expect(page.locator('.search-preview')).toHaveText('Searching: research filetype:pdf');
+  await expect(input).toHaveValue('research pdf');
+
+  await input.fill('climate in the title research');
+  await expect(page.locator('.search-preview')).toHaveText('Searching: climate intitle:research');
 
   await input.fill('climate report as pdf');
   await expect(page.locator('.search-preview')).toHaveText('Searching: climate report filetype:pdf');
@@ -183,14 +169,14 @@ test('search opens an isolated tab with the interpreted query', async ({ page })
       };
     });
   });
-  await page.locator('#search-input').fill('climate report as pdf');
+  await page.locator('#search-input').fill('research pdf');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   const submission = await page.evaluate(() => window.submittedSearch);
   expect(submission).toEqual({
     action: 'https://www.google.com/search',
     target: '_blank',
     rel: 'noopener noreferrer',
-    query: 'climate report filetype:pdf'
+    query: 'research filetype:pdf'
   });
 });
 
