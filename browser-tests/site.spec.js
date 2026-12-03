@@ -446,11 +446,69 @@ test('homepage remains usable when browser storage is unavailable', async ({ pag
   await expect(page.locator('#search-input')).toBeVisible();
 });
 
-for (const path of ['/index.html', '/privacy.html', '/about.html']) {
+test('Ideas shows recent saved topics when Wikimedia is unavailable', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('dodle-ideas-editions-v1', JSON.stringify({
+    savedAt: Date.now() - 2 * 24 * 60 * 60 * 1000,
+    statusDate: '2026-12-01T00:00:00.000Z',
+    editionResults: { en: [{ article: 'Cached_Test_Page', rank: 1, views: 42, code: 'en' }] }
+  })));
+  await page.route('https://wikimedia.org/**', route => route.abort());
+  await page.goto('/ideas/index.html');
+
+  await expect(page.locator('#trends-status')).toContainText('Could not refresh. Showing saved topics');
+  await expect(page.getByRole('link', { name: 'Cached Test Page', exact: true })).toBeVisible();
+  await expect(page.locator('#trends-retry')).toBeVisible();
+});
+
+test('Node explains room access and reports unavailable sync libraries', async ({ page }) => {
+  await page.route('https://esm.sh/**', route => route.abort());
+  await page.goto('/node/index.html');
+
+  await expect(page.locator('.safety-notice')).toContainText('This room has no access control');
+  await expect(page.locator('#status')).toContainText('Could not load the sync libraries');
+  await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
+});
+
+test.describe('service worker offline behavior', () => {
+  test.use({ serviceWorkers: 'allow' });
+
+  test('serves its cached homepage offline', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Service worker offline behavior is checked in Chromium only.');
+    await page.evaluate(async () => navigator.serviceWorker.ready);
+    await page.reload();
+    await page.evaluate(async () => {
+      if (!navigator.serviceWorker.controller) {
+        await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+      }
+    });
+    await expect.poll(() => page.evaluate(() => caches.keys())).toContain('dodle-v1.4.0');
+
+    await page.context().setOffline(true);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'dodle' })).toBeVisible();
+  });
+});
+
+for (const path of [
+  '/index.html', '/privacy.html', '/about.html', '/ideas/index.html',
+  '/blog/index.html', '/blog/traditional-snacks/index.html', '/node/index.html'
+]) {
   for (const colorScheme of ['light', 'dark']) {
     test(`accessibility scan: ${path} (${colorScheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
+      if (path === '/ideas/index.html') {
+        await page.route('https://wikimedia.org/**', route => route.abort());
+      }
+      if (path === '/node/index.html') {
+        await page.route('https://esm.sh/**', route => route.abort());
+      }
       await page.goto(path);
+      if (path === '/ideas/index.html') {
+        await expect(page.locator('#trends-status')).toContainText('Could not load pageview data');
+      }
+      if (path === '/node/index.html') {
+        await expect(page.locator('#status')).toContainText('Could not load the sync libraries');
+      }
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();

@@ -44,3 +44,26 @@ test('blog feed lists every article', () => {
   const feed = read('blog/feed.xml');
   assert.ok(feed.includes('https://dodle.link/blog/traditional-snacks/'));
 });
+
+test('service worker activation removes obsolete caches', async () => {
+  const listeners = {};
+  const deleted = [];
+  const context = {
+    self: {
+      addEventListener: (type, listener) => { listeners[type] = listener; },
+      clients: { claim: async () => {} },
+      skipWaiting: async () => {}
+    },
+    caches: {
+      keys: async () => ['dodle-v1.3.0', 'dodle-v1.4.0', 'unrelated-cache'],
+      delete: async key => { deleted.push(key); }
+    }
+  };
+  vm.runInNewContext(read('sw.js'), context);
+
+  let activation;
+  listeners.activate({ waitUntil: promise => { activation = promise; } });
+  await activation;
+
+  assert.deepEqual(deleted, ['dodle-v1.3.0', 'unrelated-cache']);
+});

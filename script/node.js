@@ -64,6 +64,7 @@ const render = () => {
     li.textContent = `${k} = ${v}`;
     const del = document.createElement("button");
     del.textContent = "x";
+    del.setAttribute("aria-label", `Delete ${k}`);
     del.onclick = () => items.delete(k);
     li.append(del);
     list.append(li);

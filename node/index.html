@@ -14,14 +14,15 @@
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 15.5A9 9 0 0 1 8.5 3.6 9 9 0 1 0 20.4 15.5Z"></path></svg>
     </button>
   </header>
-  <p id="status">Loading...</p>
-  <p>room: <input id="room" autocomplete="off"> <button id="join">Join</button></p>
+  <p class="safety-notice" role="note">This room has no access control. Anyone who can connect to it may read or change its contents. Do not store sensitive information.</p>
+  <p id="status" role="status" aria-live="polite">Loading...</p>
+  <p><label for="room">Room</label> <input id="room" autocomplete="off"> <button id="join">Join</button></p>
   <form id="form">
-    <input id="key" placeholder="key" required autocomplete="off">
-    <input id="val" placeholder="value" autocomplete="off">
+    <label for="key">Key</label> <input id="key" placeholder="key" required autocomplete="off">
+    <label for="val">Value</label> <input id="val" placeholder="value" autocomplete="off">
     <button>Set</button>
   </form>
-  <ul id="list"></ul>
+  <ul id="list" aria-label="Shared key-value entries"></ul>
   <script type="module" src="../script/node.js"></script>
   <script src="../script/node-fallback.js"></script>
 </body>

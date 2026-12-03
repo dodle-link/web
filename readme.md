@@ -54,6 +54,9 @@ npx playwright install chromium firefox webkit
 npm test
 ```
 
+Tests are run locally on demand. The GitHub Pages deployment workflow does not
+run tests; deployment remains independent of the local test commands.
+
 `npm test` runs ESLint, the Node unit tests, the Python tests (site links and
 Spider), and the Playwright suite. The individual steps are available as
 `npm run lint`, `test:unit`, `test:python`, and `test:browser`.
