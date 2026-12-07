@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "demo": true,
+  "notice": "All profiles and compatibility scores are fictional examples.",
+  "generated_by": "dodle",
+  "matches": [
+    {
+      "id": "mira-sol",
+      "name": "Mira Sol",
+      "age": 29,
+      "city": "Portland",
+      "occupation": "Ceramic artist",
+      "headline": "Makes useful things, takes the scenic route.",
+      "about": "Most weekends you'll find me at a pottery wheel or finding a new path along the river. I like plans with room for a happy detour.",
+      "interests": [
+        "ceramics",
+        "hiking",
+        "independent films",
+        "coffee"
+      ],
+      "color": "coral",
+      "demo_fit": 94
+    },
+    {
+      "id": "eli-wong",
+      "name": "Eli Wong",
+      "age": 31,
+      "city": "Seattle",
+      "occupation": "Urban gardener",
+      "headline": "Growing tomatoes on a tiny balcony.",
+      "about": "I work with neighborhood gardens and believe dinner tastes better when someone brought the herbs. Always up for a bookshop or a long lunch.",
+      "interests": [
+        "gardening",
+        "cooking",
+        "bookshops",
+        "cycling"
+      ],
+      "color": "leaf",
+      "demo_fit": 91
+    },
+    {
+      "id": "sam-rivera",
+      "name": "Sam Rivera",
+      "age": 28,
+      "city": "Austin",
+      "occupation": "Sound designer",
+      "headline": "Collects field recordings and dinner recipes.",
+      "about": "I make sound for small games and take the long way home with a podcast on. Looking for good conversation and someone who'll split dessert.",
+      "interests": [
+        "live music",
+        "cooking",
+        "independent films",
+        "board games"
+      ],
+      "color": "blue",
+      "demo_fit": 89
+    },
+    {
+      "id": "noor-haddad",
+      "name": "Noor Haddad",
+      "age": 30,
+      "city": "Chicago",
+      "occupation": "Architect",
+      "headline": "Notices the little details everywhere.",
+      "about": "I'm happiest wandering a new neighborhood, trying a recipe that takes all afternoon, or sharing a quiet museum visit with good company.",
+      "interests": [
+        "architecture",
+        "museums",
+        "cooking",
+        "hiking"
+      ],
+      "color": "plum",
+      "demo_fit": 87
+    },
+    {
+      "id": "jules-bennett",
+      "name": "Jules Bennett",
+      "age": 32,
+      "city": "Brooklyn",
+      "occupation": "Librarian",
+      "headline": "Can recommend a book for any train ride.",
+      "about": "I host a tiny board-game night, rescue houseplants, and keep a list of the city's best breakfast sandwiches. Tell me what you're reading.",
+      "interests": [
+        "bookshops",
+        "board games",
+        "gardening",
+        "coffee"
+      ],
+      "color": "gold",
+      "demo_fit": 85
+    },
+    {
+      "id": "alex-park",
+      "name": "Alex Park",
+      "age": 27,
+      "city": "Denver",
+      "occupation": "Outdoor educator",
+      "headline": "Big fan of fresh air and bad puns.",
+      "about": "I teach people to feel at home outside. When I'm indoors, I'm usually making noodles, watching a clever film, or planning a low-key road trip.",
+      "interests": [
+        "hiking",
+        "cycling",
+        "cooking",
+        "independent films"
+      ],
+      "color": "teal",
+      "demo_fit": 83
+    }
+  ]
+}

@@ -4,7 +4,7 @@ const js = require('@eslint/js');
 const globals = require('globals');
 
 module.exports = [
-  { ignores: ['node_modules/**', 'node/.venv/**', 'test-results/**', 'playwright-report/**', 'spider/**', '_site/**'] },
+  { ignores: ['node_modules/**', 'node/.venv/**', 'test-results/**', 'playwright-report/**', 'spider/**', '_site/**', 'match/match.js'] },
   js.configs.recommended,
   { rules: { 'no-empty': ['error', { allowEmptyCatch: true }], 'no-unused-vars': ['error', { args: 'none' }] } },
   {
