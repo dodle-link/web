@@ -1,7 +1,7 @@
 'use strict';
 
 window.initOptionMenu = function initOptionMenu(toggle, menu, options, valueAttribute, onSelect) {
-  const switcher = toggle.closest('.option-switcher');
+  const switcher = toggle.closest('.option-switcher, .language-switcher');
 
   function selectedOption() {
     return options.find(option => option.getAttribute('aria-selected') === 'true') || options[0];

@@ -35,7 +35,7 @@ class Element {
   setAttribute(name, value) { this.attributes.set(name, value); }
   getAttribute(name) { return this.attributes.get(name) || null; }
   focus() { this.document.activeElement = this; }
-  closest(selector) { return selector === '.option-switcher' ? this.switcher : null; }
+  closest(selector) { return selector.split(', ').includes(`.${this.switcher.className}`) ? this.switcher : null; }
 }
 
 function makeMenu() {
@@ -45,6 +45,7 @@ function makeMenu() {
     addEventListener(type, listener) { this.listeners.set(type, listener); }
   };
   const switcher = new Element(document);
+  switcher.className = 'language-switcher';
   switcher.contains = element => [toggle, ...options, menu].includes(element);
   const toggle = new Element(document);
   const menu = new Element(document);

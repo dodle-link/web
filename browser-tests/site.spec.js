@@ -237,6 +237,17 @@ test('theme and language preferences survive reloads', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveClass(/dark/);
 });
 
+test('selected Thai language is preserved when navigating to About', async ({ page }) => {
+  await page.locator('.language-toggle').click();
+  await page.locator('[data-language="th"]').click();
+  await page.getByRole('link', { name: 'เกี่ยวกับ' }).click();
+
+  await expect(page).toHaveURL(/about\.html$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'th');
+  await expect(page.locator('main h1')).toHaveText('เกี่ยวกับ Dodle');
+  await expect(page.locator('.language-toggle')).toHaveText('ไทย');
+});
+
 test('every supported language updates the search controls', async ({ page }) => {
   const locales = [
     ['en', 'Search'], ['ja', '検索'], ['zh', '搜索'], ['th', 'ค้นหา'],
