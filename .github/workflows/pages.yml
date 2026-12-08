@@ -9,17 +9,10 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
-    concurrency:
-      group: pages
-      cancel-in-progress: true
+  build:
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -53,6 +46,20 @@ jobs:
         with:
           path: _site
 
+  deploy:
+    needs: build
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
