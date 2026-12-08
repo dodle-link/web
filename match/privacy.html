@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="description" content="Privacy notice for Dodle Match accounts and profiles.">
+  <title>Match Privacy | Dodle</title>
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("dodle-theme");
+      const prefersDark = !(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+      document.documentElement.classList.toggle("dark", savedTheme ? savedTheme !== "light" : prefersDark);
+    } catch {
+      document.documentElement.classList.add("dark");
+    }
+  </script>
+  <link rel="stylesheet" href="match.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="./" aria-label="Dodle Match home"><span class="mark" aria-hidden="true">d</span>dodle<span class="wordmark-match">/ match</span></a>
+    <a class="quiet-button" href="./">Back to Match</a>
+  </header>
+  <main class="privacy-page">
+    <section class="intro">
+      <p class="eyebrow">Dodle / match</p>
+      <h1>Match privacy</h1>
+      <p class="data-notice">Last updated: December 8, 2026</p>
+    </section>
+    <section class="privacy-copy">
+      <h2>Information stored</h2>
+      <p>When you create an account, Match stores your email address and a password hash. If you save a profile, it stores the display name, age, city, occupation, headline, about text, interests, and whether you chose to be discoverable. It also stores likes, blocks, reports, and account/session timestamps.</p>
+
+      <h2>Profile visibility</h2>
+      <p>Profiles are not discoverable by default. When you opt in, the profile fields above are visible to signed-in Match members. Your email address and password are not shown to other members. A mutual match does not reveal contact details; Match does not currently include messaging.</p>
+
+      <h2>Hosting and security</h2>
+      <p>The website is delivered as static files. Account and profile data is sent over HTTPS to the Match API and stored in a SQLite database on the Dodle operator's DigitalOcean server. Passwords are stored as salted hashes. Login sessions use secure, HttpOnly cookies, and the database stores a hash of each session token.</p>
+      <p>These measures reduce risk but do not make the service end-to-end encrypted. The operator and hosting provider may be able to access data as needed to operate the service. Do not include highly sensitive information in your profile.</p>
+
+      <h2>Likes, blocks, and reports</h2>
+      <p>Likes are private unless they become mutual. Blocking removes likes between the two accounts and hides their profiles from each other. Reports are stored for safety review; do not include sensitive information in a report unless it is necessary to explain the issue.</p>
+
+      <h2>Retention and deletion</h2>
+      <p>You can make your profile private by turning off discoverability. You can permanently delete your account from your profile settings. Deletion removes your account, profile, sessions, likes, and blocks. Reports may be retained for safety purposes with account identifiers detached.</p>
+
+      <h2>Service logs</h2>
+      <p>The API uses short-lived, hashed rate-limit identifiers for sign-in and account creation. The hosting provider may also process connection information such as IP addresses and request times in its operational logs.</p>
+
+      <h2>Contact</h2>
+      <p>For privacy questions or account concerns, contact the Dodle operator through the <a href="https://dodle.link/about.html">Dodle About page</a>. Do not post personal information in public issues.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><span>Dodle / match</span><a href="./">Back to Match</a></footer>
+</body>
+</html>
