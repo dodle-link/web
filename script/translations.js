@@ -33,3 +33,9 @@ for (const [language, entries] of Object.entries({
 })) {
     Object.assign(window.dodleTranslations[language], entries);
 }
+
+for (const [language, label] of Object.entries({
+    en: 'Match', ja: '出会い', zh: '配对', th: 'จับคู่', ko: '매치', fr: 'Rencontres', de: 'Kennenlernen'
+})) {
+    window.dodleTranslations[language].match = label;
+}

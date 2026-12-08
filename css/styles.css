@@ -132,6 +132,7 @@ h1 em { color: var(--coral); font-family: Georgia, serif; font-weight: 400; lett
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 120, 95, .35); } 50% { box-shadow: 0 0 0 5px rgba(239, 120, 95, 0); } }
 @media (max-width: 700px) {
   .topbar { padding: 20px 20px; }.nav-links { gap: 15px; }.nav-links a { display: none; }
+  .nav-links .match-link { display: inline-flex; }
   .main-content { padding: 62px 20px 34px; } h1 { font-size: clamp(48px, 15vw, 72px); }
   .intro { font-size: 13px; }.search-form { padding-left: 14px; }.search-button { gap: 0; padding: 13px; }.search-button span:first-child { display: none; }
   .search-note { line-height: 1.8; }.suggestions { margin-top: 25px; }.suggestions-label { flex-basis: 100%; margin: 0; }
@@ -144,6 +145,9 @@ body { background: var(--paper); color: var(--ink); }
 .brand { font-size: 16px; font-weight: 500; letter-spacing: 0; }
 .nav-links { font-size: 13px; font-weight: 400; gap: 24px; margin-left: auto; }
 .nav-links a { color: var(--ink); }
+.nav-links .match-link { background: var(--ink); border: 1px solid var(--ink); border-radius: 6px; color: var(--paper); display: inline-flex; font-size: 12px; font-weight: 600; padding: 8px 12px; transition: background .2s ease, color .2s ease; }
+.nav-links .match-link:hover { background: transparent; color: var(--ink); }
+.nav-links .match-link:focus-visible { outline: 3px solid #8ab4f8; outline-offset: 3px; }
 .language-switcher, .engine-switcher { align-items: center; display: flex; gap: 8px; position: relative; }
 .language-label { color: var(--muted); font-size: 11px; }
 .language-toggle, .edition-toggle, .engine-toggle { background: transparent; border: 0; color: var(--ink); font-size: 13px; padding: 8px 18px 8px 0; position: relative; text-align: left; }

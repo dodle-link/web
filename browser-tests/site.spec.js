@@ -162,6 +162,38 @@ test('secondary pages share the theme toggle and navigation', async ({ page }) =
   await expect(page.locator('footer').getByRole('link', { name: 'Blog' })).toBeVisible();
 });
 
+test('Match is a header button and a plain footer link', async ({ page }) => {
+  for (const path of ['/index.html', '/about.html', '/privacy.html', '/blog/', '/blog/traditional-snacks/', '/ideas/']) {
+    await page.goto(path);
+    const headerLink = page.locator('header').getByRole('link', { name: 'Match' });
+    const footerLink = page.locator('footer').getByRole('link', { name: 'Match' });
+    expect(await headerLink.evaluate(link => new URL(link.href).pathname)).toBe('/match/index.html');
+    await expect(headerLink).toBeVisible();
+    await expect(headerLink).toHaveCSS('border-radius', '6px');
+    expect(await footerLink.evaluate(link => new URL(link.href).pathname)).toBe('/match/index.html');
+    await expect(footerLink).toBeVisible();
+    await expect(footerLink).not.toHaveCSS('border-radius', '6px');
+  }
+});
+
+test('Match links are translated with the selected language', async ({ page }) => {
+  const labels = {
+    en: 'Match', ja: '出会い', zh: '配对', th: 'จับคู่', ko: '매치', fr: 'Rencontres', de: 'Kennenlernen'
+  };
+
+  for (const [language, label] of Object.entries(labels)) {
+    await page.goto('/index.html');
+    await page.locator('.language-toggle').click();
+    await page.locator(`.language-menu [data-language="${language}"]`).click();
+    await expect(page.locator('header .match-link')).toHaveText(label);
+    await expect(page.locator('footer').getByRole('link', { name: label })).toBeVisible();
+
+    await page.goto('/about.html');
+    await expect(page.locator('header .match-link')).toHaveText(label);
+    await expect(page.locator('footer').getByRole('link', { name: label })).toBeVisible();
+  }
+});
+
 test('the 404 page links back to search', async ({ page }) => {
   await page.goto('/404.html');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
