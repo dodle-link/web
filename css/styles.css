@@ -53,7 +53,7 @@
 }
 
 * { box-sizing: border-box; }
-html { background: var(--paper); scroll-behavior: smooth; }
+html { background: var(--paper); scroll-behavior: smooth; touch-action: manipulation; }
 body {
   margin: 0;
   color: var(--ink);
