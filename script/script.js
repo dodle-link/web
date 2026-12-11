@@ -143,7 +143,8 @@ function init() {
   }
 
   function selectedSearchEngine() {
-    return engineOptions.find(option => option.getAttribute('aria-selected') === 'true')?.dataset.engine || 'google';
+    const selectedOption = engineOptions.find(option => option.getAttribute('aria-selected') === 'true');
+    return selectedOption ? selectedOption.dataset.engine : 'google';
   }
 
   function updateSearchPreview() {
@@ -202,7 +203,8 @@ function init() {
   const historyList = document.querySelector('#search-history');
 
   function applySearchTarget() {
-    const selectedEngine = engineOptions.find(option => option.getAttribute('aria-selected') === 'true')?.dataset.engine;
+    const selectedOption = engineOptions.find(option => option.getAttribute('aria-selected') === 'true');
+    const selectedEngine = selectedOption ? selectedOption.dataset.engine : 'google';
     form.action = searchEngines[selectedEngine] || searchEngines.google;
     if (newTabToggle.checked) {
       form.setAttribute('target', '_blank');
