@@ -91,6 +91,7 @@ h1 em { color: var(--coral); font-family: Georgia, serif; font-weight: 400; lett
 .intro { color: var(--muted); font-size: 15px; line-height: 1.7; margin: 0 auto; max-width: 475px; }
 .search-form { align-items: center; background: var(--cream); border: 1px solid #cdd4cf; border-radius: 8px; box-shadow: 0 12px 32px rgba(23, 37, 43, .06); display: flex; margin: 34px auto 0; max-width: 700px; padding: 7px 8px 7px 20px; text-align: left; transition: border-color .2s ease, box-shadow .2s ease; }
 .search-form:focus-within { border-color: var(--coral); box-shadow: 0 12px 36px rgba(239, 120, 95, .14); }
+.search-form.prompt-generated:focus-within { border-color: #7851a9; box-shadow: none; }
 .search-icon { color: var(--coral); font-size: 27px; line-height: 1; margin-right: 13px; transform: rotate(-20deg); }
 .search-form input { background: transparent; border: 0; color: var(--ink); flex: 1; font-size: 14px; min-width: 0; outline: 0; }
 .search-form input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
@@ -321,8 +322,8 @@ html.dark .lucky-button:hover, body.dark .lucky-button:hover { background: #3031
 }
 
 @keyframes dodle-prompt-flash {
-  0% { box-shadow: 0 0 0 4px rgba(138, 180, 248, .75); }
-  100% { box-shadow: 0 0 0 4px rgba(138, 180, 248, 0); }
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.025); }
 }
 
 @keyframes dodle-skeleton {

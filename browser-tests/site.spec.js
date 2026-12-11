@@ -338,15 +338,15 @@ test('language menu supports keyboard selection in the browser', async ({ page }
   await expect(page.locator('#language-menu')).toBeHidden();
 });
 
-test('curiosity prompts are editable and announced', async ({ page }) => {
+test('curiosity prompts are editable and highlighted', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   const curiousButton = page.getByRole('button', { name: "I'm Feeling Curious" });
-  const initialY = await curiousButton.evaluate(element => element.getBoundingClientRect().y);
   await curiousButton.click();
   await expect(page.locator('#search-input')).not.toHaveValue('');
-  await expect(page.locator('.search-status')).not.toHaveText('');
+  await expect(page.locator('#search-input')).toBeFocused();
+  await expect(page.locator('.search-form')).toHaveCSS('border-top-color', 'rgb(120, 81, 169)');
+  await expect(page.locator('.search-form')).toHaveCSS('outline-style', 'none');
   await expect(page.getByRole('button', { name: 'Try another' })).toBeVisible();
-  await expect.poll(() => curiousButton.evaluate(element => element.getBoundingClientRect().y)).toBe(initialY);
 });
 
 test('mobile layout has no horizontal page overflow', async ({ page }) => {

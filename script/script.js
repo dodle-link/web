@@ -165,11 +165,13 @@ function init() {
   }
 
   input.addEventListener('input', () => {
+    form.classList.remove('prompt-generated');
     updateClearButton();
     updateSearchPreview();
   });
   clearButton.addEventListener('click', () => {
     input.value = '';
+    form.classList.remove('prompt-generated');
     updateClearButton();
     updateSearchPreview();
     input.focus();
@@ -186,6 +188,8 @@ function init() {
     updateClearButton();
     updateSearchPreview();
     luckyButton.textContent = text().curiousAgain;
+    form.classList.add('prompt-generated');
+    input.focus({ preventScroll: true });
     form.classList.remove('prompt-flash');
     void form.offsetWidth;
     form.classList.add('prompt-flash');
