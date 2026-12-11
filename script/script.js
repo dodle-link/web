@@ -66,7 +66,7 @@ function init() {
   let hasGeneratedPrompt = false;
   const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  noeToggle.checked = readPreference('dodle-noe', 'on') === 'on';
+  noeToggle.checked = readPreference('dodle-noe', 'off') === 'on';
   noeToggle.parentElement.hidden = false;
   noeToggle.addEventListener('change', () => {
     savePreference('dodle-noe', noeToggle.checked ? 'on' : 'off');

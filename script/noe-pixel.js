@@ -210,5 +210,5 @@
             }
         }
     };
-    window.noePixel.setEnabled(readPreference('dodle-noe', 'on') === 'on');
+    window.noePixel.setEnabled(readPreference('dodle-noe', 'off') === 'on');
 })();

@@ -430,16 +430,24 @@ test('Noe coalesces rapid mouse movement into one step per frame', async ({ page
   expect(steps).toBe(1);
 });
 
-test('Noe can be disabled, persists, and starts again on demand', async ({ page }) => {
+test('Noe is disabled by default and persists when enabled or disabled', async ({ page }) => {
   const toggle = page.getByRole('checkbox', { name: 'Noe' });
-  await expect(toggle).toBeChecked();
-  await toggle.uncheck();
-  await expect(page.locator('#conscious-pixel')).toHaveCount(0);
-  await page.evaluate(() => localStorage.removeItem('dodle-ai-model'));
-  await page.reload();
   await expect(toggle).not.toBeChecked();
   await expect(page.locator('#conscious-pixel')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('dodle-ai-model'))).toBeNull();
+  await toggle.check();
+  await expect(page.locator('#conscious-pixel')).toHaveCount(1);
+  expect(await page.evaluate(() => localStorage.getItem('dodle-ai-model'))).not.toBeNull();
+  await page.reload();
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await expect(page.locator('#conscious-pixel')).toHaveCount(0);
+  const savedModel = await page.evaluate(() => localStorage.getItem('dodle-ai-model'));
+  expect(savedModel).not.toBeNull();
+  await page.reload();
+  await expect(toggle).not.toBeChecked();
+  await expect(page.locator('#conscious-pixel')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('dodle-ai-model'))).toBe(savedModel);
   const steps = await page.evaluate(async () => {
     let count = 0;
     window.noeAI.prototype.step = () => { count++; return Promise.resolve(); };

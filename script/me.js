@@ -949,7 +949,7 @@ window.noeActivity = {
     }
 };
 
-window.noeActivity.setEnabled(readPreference('dodle-noe', 'on') === 'on');
+window.noeActivity.setEnabled(readPreference('dodle-noe', 'off') === 'on');
 
 // =========================================================
 // PUBLIC API BRIDGE (window.noe)
