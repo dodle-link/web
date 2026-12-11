@@ -359,6 +359,33 @@ test('mobile layout has no horizontal page overflow', async ({ page }) => {
     }));
     expect(dimensions.content, `viewport width ${width}`).toBeLessThanOrEqual(dimensions.viewport);
   }
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.reload();
+  const input = page.locator('#search-input');
+  const query = 'A long search query to test mobile clipping';
+  await input.fill(query);
+  await expect(input).toHaveJSProperty('tagName', 'TEXTAREA');
+  await expect(input).toHaveJSProperty('value', query);
+  await expect(input).toHaveJSProperty('scrollHeight', await input.evaluate(element => element.clientHeight));
+});
+
+test('mobile search textarea wraps and submits on Enter', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.reload();
+  const input = page.locator('#search-input');
+  await input.fill('A search query that wraps across multiple lines on a phone');
+  await expect(input).toHaveJSProperty('tagName', 'TEXTAREA');
+  expect((await input.boundingBox()).height).toBeGreaterThan(34);
+  await input.press('Shift+Enter');
+  await expect(input).toHaveValue(/\n/);
+  await page.locator('#search-form').evaluate(form => {
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      form.dataset.submitted = 'true';
+    }, { once: true });
+  });
+  await input.press('Enter');
+  await expect(page.locator('#search-form')).toHaveAttribute('data-submitted', 'true');
 });
 
 test('reduced motion disables decorative animation', async ({ page }) => {
@@ -372,6 +399,7 @@ test('reduced motion disables decorative animation', async ({ page }) => {
 test('Noe recovers from corrupt storage and round-trips valid models', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('dodle-ai-model', 'not-a-model'));
   await page.reload();
+  await page.getByRole('checkbox', { name: 'Noe' }).check();
   const result = await page.evaluate(() => {
     const agent = new window.noeAI();
     const exported = agent.exportModel();
@@ -415,6 +443,7 @@ test('Noe keeps bounded memory and state during repeated activity', async ({ pag
 });
 
 test('Noe coalesces rapid mouse movement into one step per frame', async ({ page }) => {
+  await page.getByRole('checkbox', { name: 'Noe' }).check();
   const steps = await page.evaluate(async () => {
     let count = 0;
     window.noeAI.prototype.step = () => {

@@ -44,7 +44,18 @@ document.documentElement.classList.toggle('dark', isDarkPreferred());
 
 function init() {
   const form = document.querySelector('.search-form');
-  const input = document.querySelector('#search-input');
+  let input = document.querySelector('#search-input');
+  if (window.matchMedia('(max-width: 700px)').matches) {
+    const textarea = document.createElement('textarea');
+    textarea.id = input.id;
+    textarea.maxLength = input.maxLength;
+    textarea.placeholder = input.placeholder;
+    textarea.autocomplete = input.autocomplete;
+    textarea.spellcheck = input.spellcheck;
+    textarea.rows = 1;
+    input.replaceWith(textarea);
+    input = textarea;
+  }
   const searchQuery = document.querySelector('#search-query');
   const clearButton = document.querySelector('.clear-button');
   const searchButton = document.querySelector('.search-button');
@@ -132,6 +143,12 @@ function init() {
     clearButton.classList.toggle('visible', input.value.length > 0);
   }
 
+  function resizeSearchInput() {
+    if (!(input instanceof HTMLTextAreaElement)) return;
+    input.style.height = 'auto';
+    input.style.height = `${input.scrollHeight}px`;
+  }
+
   function isIncompleteOperatorQuery(value, engine) {
     const query = value.trim();
     const operatorMatch = /^(site|filetype|after|before|intitle|inurl|intext|define):$/i.exec(query);
@@ -166,12 +183,22 @@ function init() {
   }
 
   input.addEventListener('input', () => {
+    resizeSearchInput();
     form.classList.remove('prompt-generated');
     updateClearButton();
     updateSearchPreview();
   });
+  if (input instanceof HTMLTextAreaElement) {
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        form.requestSubmit(searchButton);
+      }
+    });
+  }
   clearButton.addEventListener('click', () => {
     input.value = '';
+    resizeSearchInput();
     form.classList.remove('prompt-generated');
     updateClearButton();
     updateSearchPreview();
@@ -186,6 +213,7 @@ function init() {
 
     hasGeneratedPrompt = true;
     input.value = prompt;
+    resizeSearchInput();
     updateClearButton();
     updateSearchPreview();
     luckyButton.textContent = text().curiousAgain;
@@ -279,6 +307,7 @@ function init() {
     } else if (event.key === 'Escape' && target === input && input.value) {
       event.preventDefault();
       input.value = '';
+      resizeSearchInput();
       updateClearButton();
       updateSearchPreview();
     }
