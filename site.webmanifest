@@ -1,9 +1,6 @@
 {
-  "name": "Dodle Search",
-  "short_name": "Dodle",
-  "description": "A simple search page for a less distracting web.",
-  "start_url": "/index.html",
-  "scope": "/",
+  "name": "MyWebSite",
+  "short_name": "MySite",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -18,7 +15,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#202124",
-  "background_color": "#202124",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
   "display": "standalone"
 }
