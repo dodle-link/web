@@ -331,7 +331,8 @@ function init() {
     if (imageQuery) {
       event.preventDefault();
       const imageTab = newTabToggle.checked ? window.open('about:blank', '_blank') : null;
-      translateImageQuery(imageQuery).then(translatedQuery => {
+      const sourceLanguage = getImageSearchSourceLanguage(query, currentLanguage);
+      translateImageQuery(imageQuery, sourceLanguage).then(translatedQuery => {
         const searchUrl = new URL('https://same.energy/search');
         searchUrl.searchParams.set('q', translatedQuery || imageQuery);
         if (historyToggle.checked && query) {
@@ -458,13 +459,27 @@ function getImageSearchQuery(value) {
   return query.replace(/[の的]+$/u, '').trim();
 }
 
-async function translateImageQuery(query) {
-  if (!/[^\x20-\x7E]/.test(query)) return query;
-  const parameters = new URLSearchParams({ client: 'gtx', sl: 'auto', tl: 'en', dt: 't', q: query });
-  const response = await fetch(`https://translate.googleapis.com/translate_a/single?${parameters}`);
+function getImageSearchSourceLanguage(value, selectedLanguage) {
+  if (/[\u0E00-\u0E7F]/u.test(value)) return 'th';
+  if (/[\uAC00-\uD7AF]/u.test(value)) return 'ko';
+  if (/[\u3040-\u30FF]/u.test(value) || /画像|イメージ|写真/u.test(value)) return 'ja';
+  if (/图片|圖片|图像|圖像|照片/u.test(value)) return 'zh';
+  if (/[\u3400-\u9FFF]/u.test(value)) return selectedLanguage === 'ja' ? 'ja' : 'zh';
+  if (/\b(?:bild|bilder|von|für)\b/iu.test(value)) return 'de';
+  if (/\b(?:de|du|des|pour|avec)\b/iu.test(value)) return 'fr';
+  return selectedLanguage;
+}
+
+async function translateImageQuery(query, source) {
+  if (source === 'en') return query;
+  const response = await fetch('https://api.dodle.link/translate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: query, source })
+  });
   if (!response.ok) throw new Error('Image search translation failed');
   const translated = await response.json();
-  const englishQuery = translated[0].map(part => part[0]).join('').trim();
+  const englishQuery = translated.translated_text.trim();
   if (!englishQuery) throw new Error('Image search translation was empty');
   return englishQuery;
 }

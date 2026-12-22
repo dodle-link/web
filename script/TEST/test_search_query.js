@@ -170,19 +170,37 @@ test('extracts image-search subjects from supported image terms', () => {
   assert.equal(context.getImageSearchQuery('human portrait'), null);
 });
 
-test('translates image-search subjects to English', async () => {
+test('detects the source language for image search subjects', () => {
+  const examples = [
+    ['รูปของมนุษย์', 'en', 'th'],
+    ['사람 사진', 'en', 'ko'],
+    ['人間の画像', 'en', 'ja'],
+    ['图片 人物', 'en', 'zh'],
+    ['image of 猫', 'en', 'zh'],
+    ['photo de chat', 'en', 'fr'],
+    ['Bild von Mensch', 'en', 'de'],
+    ['photo de chat', 'fr', 'fr'],
+    ['image of human', 'en', 'en']
+  ];
+
+  for (const [input, selectedLanguage, expected] of examples) {
+    assert.equal(context.getImageSearchSourceLanguage(input, selectedLanguage), expected, input);
+  }
+});
+
+test('sends non-English image subjects to the Argos API', async () => {
   let translationRequest;
-  context.fetch = async url => {
-    translationRequest = new URL(url);
+  context.fetch = async (url, options) => {
+    translationRequest = { url, options };
     return {
       ok: true,
-      json: async () => [[['human']]]
+      json: async () => ({ translated_text: 'human' })
     };
   };
 
-  assert.equal(await context.translateImageQuery('มนุษย์'), 'human');
-  assert.equal(translationRequest.searchParams.get('sl'), 'auto');
-  assert.equal(translationRequest.searchParams.get('tl'), 'en');
-  assert.equal(translationRequest.searchParams.get('q'), 'มนุษย์');
-  assert.equal(await context.translateImageQuery('human'), 'human');
+  assert.equal(await context.translateImageQuery('มนุษย์', 'th'), 'human');
+  assert.equal(translationRequest.url, 'https://api.dodle.link/translate');
+  assert.equal(translationRequest.options.method, 'POST');
+  assert.deepEqual(JSON.parse(translationRequest.options.body), { text: 'มนุษย์', source: 'th' });
+  assert.equal(await context.translateImageQuery('human', 'en'), 'human');
 });
