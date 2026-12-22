@@ -31,6 +31,11 @@ const searchEngineOperators = {
   brave: { site: 'site', filetype: 'filetype', intitle: 'intitle', intext: 'inbody', exclude: '-' },
   bing: { site: 'site', filetype: 'filetype', intitle: 'intitle', intext: 'inbody', exclude: 'NOT' }
 };
+const imageSearchTerms = [
+  'image', 'images', 'picture', 'pictures', 'photo', 'photos',
+  '画像', 'イメージ', '写真', '图片', '圖片', '图像', '圖像', '照片',
+  'รูปภาพ', 'รูป', 'ภาพ', '이미지', '사진', 'bild', 'bilder', 'foto', 'fotos', 'abbildung', 'abbildungen'
+];
 const historyKey = 'dodle-history';
 const historyLimit = 8;
 
@@ -168,9 +173,10 @@ function init() {
     const query = input.value.trim();
     const engine = selectedSearchEngine();
     const interpretedQuery = interpretQuery(input.value, currentLanguage, engine);
+    const imageQuery = getImageSearchQuery(input.value);
     const incomplete = isIncompleteOperatorQuery(query, engine);
-    searchPreview.hidden = !query || interpretedQuery === query;
-    searchPreviewQuery.textContent = interpretedQuery;
+    searchPreview.hidden = !query || (interpretedQuery === query && !imageQuery);
+    searchPreviewQuery.textContent = imageQuery || interpretedQuery;
     searchButton.disabled = incomplete;
 
     if (incomplete) {
@@ -321,6 +327,29 @@ function init() {
     }
     searchStatus.textContent = '';
     const query = input.value.trim();
+    const imageQuery = getImageSearchQuery(query);
+    if (imageQuery) {
+      event.preventDefault();
+      const imageTab = newTabToggle.checked ? window.open('about:blank', '_blank') : null;
+      translateImageQuery(imageQuery).then(translatedQuery => {
+        const searchUrl = new URL('https://same.energy/search');
+        searchUrl.searchParams.set('q', translatedQuery || imageQuery);
+        if (historyToggle.checked && query) {
+          savePreference(historyKey, JSON.stringify([query, ...loadHistory().filter(item => item !== query)].slice(0, historyLimit)));
+          renderHistory();
+        }
+        if (imageTab && !imageTab.closed) {
+          imageTab.opener = null;
+          imageTab.location.href = searchUrl.href;
+        } else {
+          window.location.assign(searchUrl.href);
+        }
+      }).catch(() => {
+        searchStatus.textContent = text().imageSearchFailed;
+        if (imageTab && !imageTab.closed) imageTab.close();
+      });
+      return;
+    }
     searchQuery.value = interpretQuery(input.value, currentLanguage, selectedSearchEngine());
     if (historyToggle.checked && query) {
       savePreference(historyKey, JSON.stringify([query, ...loadHistory().filter(item => item !== query)].slice(0, historyLimit)));
@@ -388,6 +417,57 @@ const localizedQueryRules = {
     [/\bvor\s+([0-9]{4})\b/iu, 'before:$1-01-01']
   ]
 };
+
+const imageSearchConnectors = [
+  'of', 'the', 'a', 'an', 'for', 'in', 'with', 'de', 'du', 'des', 'la', 'le', 'les', 'un', 'une', 'pour',
+  'von', 'für', 'mit', 'der', 'die', 'das', 'ein', 'eine', 'ของ', 'ใน', 'สำหรับ', '的', '之', 'の', '용', '의'
+];
+
+function getImageSearchQuery(value) {
+  let query = value.trim();
+  const terms = [...new Set(imageSearchTerms)].sort((left, right) => right.length - left.length);
+  let foundImageTerm = false;
+
+  for (const term of terms) {
+    const expression = /^[a-z]+$/i.test(term)
+      ? new RegExp(`(^|[^\\p{L}\\p{N}])${term}(?=$|[^\\p{L}\\p{N}])`, 'giu')
+      : new RegExp(term, 'giu');
+    query = query.replace(expression, (match, prefix = '') => {
+      foundImageTerm = true;
+      return prefix ? ' ' : '';
+    });
+  }
+
+  if (!foundImageTerm) return null;
+  query = query.replace(/^[\s:,-]+|[\s:,-]+$/g, '').replace(/\s+/g, ' ');
+  let removedConnector = true;
+  while (removedConnector) {
+    removedConnector = false;
+    for (const connector of imageSearchConnectors) {
+      const expression = /^[a-zÀ-ÿ]+$/i.test(connector)
+        ? new RegExp(`^${connector}(?=$|[^\\p{L}\\p{N}])\\s*`, 'iu')
+        : new RegExp(`^${connector}\\s*`, 'u');
+      const updatedQuery = query.replace(expression, '');
+      if (updatedQuery !== query) {
+        query = updatedQuery.trim();
+        removedConnector = true;
+        break;
+      }
+    }
+  }
+  return query.replace(/[の的]+$/u, '').trim();
+}
+
+async function translateImageQuery(query) {
+  if (!/[^\x20-\x7E]/.test(query)) return query;
+  const parameters = new URLSearchParams({ client: 'gtx', sl: 'auto', tl: 'en', dt: 't', q: query });
+  const response = await fetch(`https://translate.googleapis.com/translate_a/single?${parameters}`);
+  if (!response.ok) throw new Error('Image search translation failed');
+  const translated = await response.json();
+  const englishQuery = translated[0].map(part => part[0]).join('').trim();
+  if (!englishQuery) throw new Error('Image search translation was empty');
+  return englishQuery;
+}
 
 function interpretQuery(value, language = 'en', engine = 'google') {
   let query = value.trim();

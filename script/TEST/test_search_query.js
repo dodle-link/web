@@ -9,6 +9,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..', '..');
 const script = fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8');
 const context = {
+  URLSearchParams,
   window: { localStorage: { getItem() { return null; } } },
   document: {
     documentElement: { classList: { toggle() {} } },
@@ -150,4 +151,38 @@ test('localizes site and exclusion phrasing with non-Latin search terms', () => 
   for (const [language, input, expected] of examples) {
     assert.equal(context.interpretQuery(input, language), expected, `${language}: ${input}`);
   }
+});
+
+test('extracts image-search subjects from supported image terms', () => {
+  const examples = [
+    ['image of human', 'human'],
+    ['photos of mountain lake', 'mountain lake'],
+    ['รูปของมนุษย์', 'มนุษย์'],
+    ['ภาพแมว', 'แมว'],
+    ['人間の画像', '人間'],
+    ['人的照片', '人']
+  ];
+
+  for (const [input, expected] of examples) {
+    assert.equal(context.getImageSearchQuery(input), expected, input);
+  }
+  assert.equal(context.getImageSearchQuery('imagination'), null);
+  assert.equal(context.getImageSearchQuery('human portrait'), null);
+});
+
+test('translates image-search subjects to English', async () => {
+  let translationRequest;
+  context.fetch = async url => {
+    translationRequest = new URL(url);
+    return {
+      ok: true,
+      json: async () => [[['human']]]
+    };
+  };
+
+  assert.equal(await context.translateImageQuery('มนุษย์'), 'human');
+  assert.equal(translationRequest.searchParams.get('sl'), 'auto');
+  assert.equal(translationRequest.searchParams.get('tl'), 'en');
+  assert.equal(translationRequest.searchParams.get('q'), 'มนุษย์');
+  assert.equal(await context.translateImageQuery('human'), 'human');
 });

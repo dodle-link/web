@@ -34,6 +34,18 @@ for (const [language, entries] of Object.entries({
     Object.assign(window.dodleTranslations[language], entries);
 }
 
+for (const [language, message] of Object.entries({
+    en: 'Could not translate the image search. Try again when online.',
+    ja: '画像検索を翻訳できませんでした。オンラインで再試行してください。',
+    zh: '无法翻译图片搜索词。请联网后重试。',
+    th: 'แปลคำค้นหารูปภาพไม่ได้ โปรดลองอีกครั้งเมื่อออนไลน์',
+    ko: '이미지 검색어를 번역할 수 없습니다. 온라인 상태에서 다시 시도하세요.',
+    fr: 'Impossible de traduire la recherche d’images. Réessayez en ligne.',
+    de: 'Die Bildsuche konnte nicht übersetzt werden. Versuche es erneut, sobald du online bist.'
+})) {
+    window.dodleTranslations[language].imageSearchFailed = message;
+}
+
 for (const [language, label] of Object.entries({
     en: 'Match', ja: '出会い', zh: '配对', th: 'จับคู่', ko: '매치', fr: 'Rencontres', de: 'Kennenlernen'
 })) {
