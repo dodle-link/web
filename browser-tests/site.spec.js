@@ -545,6 +545,8 @@ test('Node explains room access and reports unavailable sync libraries', async (
   await page.goto('/node/index.html');
 
   await expect(page.locator('.safety-notice')).toContainText('This room has no access control');
+  await expect(page.locator('.safety-notice')).toContainText('A room name is not a password');
+  await expect(page.locator('.safety-notice')).toContainText('Data is also stored on this device');
   await expect(page.locator('#status')).toContainText('Could not load the sync libraries');
   await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
 });

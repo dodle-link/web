@@ -71,7 +71,8 @@ and Safari releases, including mobile Safari and Chrome.
 
 Release checklist:
 
-- Update the relevant changelog and homepage/README version together. Spider has
+- Update the relevant changelog, homepage/README version, and service-worker
+	cache version together. Spider has
 	its own package version in `spider/pyproject.toml`.
 - Run the checks above and verify all local page assets and links.
 - Manually check keyboard operation, language switching, theme persistence, and

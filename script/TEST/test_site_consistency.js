@@ -9,13 +9,15 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..', '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('homepage, README, and package versions match', () => {
+test('homepage, README, service worker, and package versions match', () => {
   const pkg = JSON.parse(read('package.json'));
   const homepage = read('index.html').match(/<meta name="version" content="([^"]+)"/)[1];
   const readme = read('readme.md').match(/^# Dodle Search v(\S+)/m)[1];
+  const cache = read('sw.js').match(/const CACHE = 'dodle-v([^']+)'/)[1];
 
   assert.equal(homepage, pkg.version);
   assert.equal(readme, pkg.version);
+  assert.equal(cache, pkg.version);
   assert.ok(fs.existsSync(path.join(root, 'doc', `CHANGELOG_v${pkg.version}.md`)));
 });
 

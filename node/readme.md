@@ -49,8 +49,8 @@ The server accepts `--host` and `--port` options. The default port is `8000`; th
 
 ## Rooms and Data
 
-The room name is taken from the URL fragment, such as `#team-notes`. The default room is `default`. Joining a room changes the fragment in the URL, so share the same room name with peers.
+The room name is taken from the URL fragment, such as `#team-notes`. The default room is `default`. Joining a room changes the fragment in the URL, so share the same room name with peers. A room name is not a password and does not provide access control.
 
-The signaling server only keeps active room subscriptions in memory and forwards signaling messages. It does not store Yjs documents. Document persistence is browser-local through IndexedDB, so it is not a shared server-side backup. The relay and Quick Tunnel have no authentication; anyone who can reach the public URL may attempt to join a room. Do not use this setup for sensitive data or as a production-hosted service.
+The signaling server only keeps active room subscriptions in memory and forwards signaling messages. It does not store Yjs documents. Document persistence is browser-local through IndexedDB, so it is not a shared server-side backup, and anyone with access to the browser profile may be able to read the stored data. Same-origin tabs can also synchronize without authentication. The relay and Quick Tunnel have no authentication; anyone who can reach the public URL may attempt to join a room and read or change its contents. Do not use this setup for sensitive data or as a production-hosted service.
 
 Cloudflare Realtime TURN includes a 1,000 GB free tier, then costs $0.05 per GB of relayed traffic to TURN clients. Check the current [Cloudflare TURN pricing and limits](https://developers.cloudflare.com/realtime/turn/faq/) before enabling it for public use.
