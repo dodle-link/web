@@ -9,6 +9,27 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..', '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
+test('Noe model defaults are independent for each new model', () => {
+  const context = { window: {} };
+  vm.runInNewContext(read('script/noe-initial-model.js'), context);
+  const defaults = context.window.noeInitialModel;
+  const state = defaults.createState();
+  assert.equal(state.energy, 72);
+  assert.equal(state.curiosity, 50);
+  assert.equal(state.cycle, 0);
+  assert.equal(typeof state.createdAt, 'number');
+
+  const rules = defaults.createRules();
+  rules[0].condition.value = 99;
+  assert.equal(defaults.createRules()[0].condition.value, 20);
+  const behavior = defaults.createBehavior();
+  behavior[1][1] = 99;
+  assert.equal(defaults.createBehavior()[1][1], 20);
+  const goals = defaults.createGoals();
+  goals[0].target.energyMin = 99;
+  assert.equal(defaults.createGoals()[0].target.energyMin, 20);
+});
+
 test('homepage, README, service worker, and package versions match', () => {
   const pkg = JSON.parse(read('package.json'));
   const homepage = read('index.html').match(/<meta name="version" content="([^"]+)"/)[1];

@@ -568,6 +568,13 @@ test.describe('service worker offline behavior', () => {
     await page.context().setOffline(true);
     await page.reload();
     await expect(page.getByRole('heading', { name: 'dodle' })).toBeVisible();
+    const state = await page.evaluate(() => {
+      localStorage.removeItem('dodle-ai-model');
+      window.noeActivity.setEnabled(true);
+      return window.noeSelf.getState();
+    });
+    expect(state.energy).toBe(72);
+    expect(state.curiosity).toBe(50);
   });
 });
 

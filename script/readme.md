@@ -7,10 +7,11 @@
 This is a classic browser script, not an ES module. The page loads it after the page markup and the other local scripts:
 
 ```html
+<script src="script/noe-initial-model.js"></script>
 <script src="script/me.js"></script>
 ```
 
-It expects browser globals including `window`, `document`, `localStorage`, typed arrays, `TextEncoder`, and `TextDecoder`. It does not export its internal classes or functions as module exports.
+`noe-initial-model.js` supplies fresh initial state, goals, rules, and behavior for new models. The scripts expect browser globals including `window`, `document`, `localStorage`, typed arrays, `TextEncoder`, and `TextDecoder`. They do not export their internal classes or functions as module exports.
 
 ## Runtime behavior
 

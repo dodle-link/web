@@ -4,7 +4,7 @@ const CACHE = 'dodle-v1.4.0';
 const SHELL = [
   './', 'index.html', 'css/styles.css', 'css/noe-pixel.css',
   'script/theme-init.js', 'script/words.js', 'script/language-menu.js', 'script/translations.js',
-  'script/script.js', 'script/me.js', 'script/noe-pixel.js',
+  'script/script.js', 'script/noe-initial-model.js', 'script/me.js', 'script/noe-pixel.js',
   'font/munson/Munson-MVymB.woff2', 'favicon.svg', 'site.webmanifest'
 ];
 

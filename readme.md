@@ -84,13 +84,17 @@ Release checklist:
 
 ## Noe pixel behavior
 
-The local bridge in `script/me.js` runs a browser-side agent for the Noe pixel. It includes:
+The local bridge in `script/me.js` runs a browser-side agent for the Noe pixel. New model defaults live in `script/noe-initial-model.js`, which must load before the bridge. It includes:
 
 - pointer movement, keyboard input, scrolling, touch, and focus activity
 - energy and curiosity state, rules, bounded memory, and mutable behavior
 - a model stored locally, with state and rules exposed through `window.noeEnergy` and `window.noeSelf`
 
 The pixel's movement reacts to a nearby pointer and its speed varies with the agent's energy. It does not use a separate energy cube element.
+
+## Match assets
+
+The files in `match/` are published assets, not the editable source. Maintain the frontend in the private Match repository's `site/` directory. Its `.github/workflows/publish-match.yml` workflow minifies the HTML and CSS, obfuscates the JavaScript, and publishes the results to this repository. It runs on changes to `site/` on `main` and can also be started manually. Avoid editing the generated files here because the next publish will overwrite them.
 
 ## Changelog
 
@@ -141,6 +145,7 @@ appropriate.
 - `index.html` - Page structure and local Noe pixel bootstrap
 - `css/styles.css` - Responsive layout and theme styles
 - `script/me.js` - Cursor-driven "here and now" energy bridge for the Noe pixel
+- `script/noe-initial-model.js` - Initial state, goals, rules, and behavior for new Noe models
 - `script/script.js` - Search controls and theme persistence
 - `script/words.js` - Localized curiosity prompt sources
 - `ideas/index.html` and `script/ideas.js` - Wikipedia pageview trends

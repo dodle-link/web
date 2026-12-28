@@ -99,131 +99,6 @@ function decodeModelFromStorage(encoded) {
 
 
 /* =========================================================
- * INITIAL STATE (DODLE Model State)
- * ========================================================= */
-function createInitialState() {
-    return {
-        energy: 72,
-        curiosity: 50,
-        confidence: 50,
-        stability: 80,
-
-        cycle: 0,
-
-        lastAction: null,
-        lastReward: 0,
-
-        createdAt: now(),
-        updatedAt: now()
-    };
-}
-
-
-/* =========================================================
- * GOALS (DODLE Objectives)
- * ========================================================= */
-function createInitialGoals() {
-    return [
-        {
-            id: "survive",
-            priority: 100,
-            target: {
-                energyMin: 20
-            }
-        },
-        {
-            id: "explore",
-            priority: 50,
-            target: {
-                curiosityMin: 60
-            }
-        },
-        {
-            id: "learn",
-            priority: 40,
-            target: {
-                confidenceMin: 50
-            }
-        }
-    ];
-}
-
-
-/* =========================================================
- * RULES (DODLE Rule Engine)
- * ========================================================= */
-function createInitialRules() {
-    return [
-        {
-            id: "rest-low-energy",
-            condition: {
-                type: "less-than",
-                variable: "energy",
-                value: 20
-            },
-            action: {
-                type: "rest"
-            },
-            priority: 100,
-            enabled: true,
-            success: 0,
-            failure: 0
-        },
-        {
-            id: "explore-high-curiosity",
-            condition: {
-                type: "greater-than",
-                variable: "curiosity",
-                value: 70
-            },
-            action: {
-                type: "explore"
-            },
-            priority: 60,
-            enabled: true,
-            success: 0,
-            failure: 0
-        },
-        {
-            id: "observe-default",
-            condition: {
-                type: "always"
-            },
-            action: {
-                type: "observe"
-            },
-            priority: 10,
-            enabled: true,
-            success: 0,
-            failure: 0
-        }
-    ];
-}
-
-
-/* =========================================================
- * BEHAVIOR PROGRAM (DODLE Stack-based Logic)
- * ========================================================= */
-function createInitialBehavior() {
-    return [
-        ["READ", "energy"],
-        ["LESS_THAN", 20],
-        ["IF"],
-        ["ACTION", "rest"],
-        ["ELSE"],
-        ["READ", "curiosity"],
-        ["GREATER_THAN", 70],
-        ["IF"],
-        ["ACTION", "explore"],
-        ["ELSE"],
-        ["ACTION", "observe"],
-        ["END"],
-        ["END"]
-    ];
-}
-
-
-/* =========================================================
  * SMALL NEURAL NETWORK (DODLE Core)
  * ========================================================= */
 class TinyNetwork {
@@ -535,10 +410,10 @@ function createModel() {
             bias2: network.bias2
         },
         memory: [],
-        rules: createInitialRules(),
-        behavior: createInitialBehavior(),
-        state: createInitialState(),
-        goals: createInitialGoals()
+        rules: window.noeInitialModel.createRules(),
+        behavior: window.noeInitialModel.createBehavior(),
+        state: window.noeInitialModel.createState(),
+        goals: window.noeInitialModel.createGoals()
     };
 }
 
