@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import sys
+import time
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -14,7 +15,10 @@ from aiohttp import ClientError, ClientSession, ClientTimeout, WSMsgType, web
 
 
 WEB_ROOT = Path(__file__).resolve().parent.parent
+TURN_LIMIT = 10
+TURN_WINDOW_SECONDS = 60
 topics = {}
+turn_requests = {}
 
 
 async def signaling(request):
@@ -71,10 +75,30 @@ async def signaling(request):
     return websocket
 
 
+def turn_rate_limited(request):
+    client = request.remote
+    # The tunnel connects from loopback; only then is Cloudflare's client header trusted.
+    if client in ("127.0.0.1", "::1"):
+        client = request.headers.get("CF-Connecting-IP", client)
+
+    now = time.monotonic()
+    for key, times in list(turn_requests.items()):
+        if now - times[-1] >= TURN_WINDOW_SECONDS:
+            del turn_requests[key]
+
+    recent = [at for at in turn_requests.get(client, []) if now - at < TURN_WINDOW_SECONDS]
+    if len(recent) >= TURN_LIMIT:
+        return True
+    turn_requests[client] = [*recent, now]
+    return False
+
+
 async def turn_credentials(request):
     origin = request.headers.get("Origin")
-    if origin and urlsplit(origin).netloc != request.host:
+    if not origin or urlsplit(origin).netloc != request.host:
         raise web.HTTPForbidden(text="Cross-origin request denied")
+    if turn_rate_limited(request):
+        raise web.HTTPTooManyRequests(headers={"Retry-After": str(TURN_WINDOW_SECONDS)})
 
     key_id = os.environ.get("CLOUDFLARE_TURN_KEY_ID")
     api_token = os.environ.get("CLOUDFLARE_TURN_API_TOKEN")

@@ -67,7 +67,7 @@ window.initOptionMenu = function initOptionMenu(toggle, menu, options, valueAttr
   });
 
   document.addEventListener('click', event => {
-    if (!event.target.closest('.option-switcher')) close();
+    if (!switcher.contains(event.target)) close();
   });
 
   switcher.addEventListener('focusout', event => {
