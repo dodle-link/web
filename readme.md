@@ -92,9 +92,9 @@ The local bridge in `script/me.js` runs a browser-side agent for the Noe pixel. 
 
 The pixel's movement reacts to a nearby pointer and its speed varies with the agent's energy. It does not use a separate energy cube element.
 
-## Match assets
+## Match
 
-The files in `match/` are published assets, not the editable source. Maintain the frontend in the private Match repository's `site/` directory. Its `.github/workflows/publish-match.yml` workflow minifies the HTML and CSS, obfuscates the JavaScript, and publishes the results to this repository. It runs on changes to `site/` on `main` and can also be started manually. Avoid editing the generated files here because the next publish will overwrite them.
+Match is hosted at `https://match.dodle.link/`. Its source and deployment workflow are in the private Dodle repository. The old `/match/` pages redirect to the new host.
 
 ## Changelog
 

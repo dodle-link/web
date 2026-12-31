@@ -167,10 +167,10 @@ test('Match is a header button and a plain footer link', async ({ page }) => {
     await page.goto(path);
     const headerLink = page.locator('header').getByRole('link', { name: 'Match' });
     const footerLink = page.locator('footer').getByRole('link', { name: 'Match' });
-    expect(await headerLink.evaluate(link => new URL(link.href).pathname)).toBe('/match/index.html');
+    expect(await headerLink.evaluate(link => new URL(link.href).origin)).toBe('https://match.dodle.link');
     await expect(headerLink).toBeVisible();
     await expect(headerLink).toHaveCSS('border-radius', '6px');
-    expect(await footerLink.evaluate(link => new URL(link.href).pathname)).toBe('/match/index.html');
+    expect(await footerLink.evaluate(link => new URL(link.href).origin)).toBe('https://match.dodle.link');
     await expect(footerLink).toBeVisible();
     await expect(footerLink).not.toHaveCSS('border-radius', '6px');
   }
@@ -192,6 +192,15 @@ test('Match links are translated with the selected language', async ({ page }) =
     await expect(page.locator('header .match-link')).toHaveText(label);
     await expect(page.locator('footer').getByRole('link', { name: label })).toBeVisible();
   }
+});
+
+test('legacy Match URLs redirect to the new host', async ({ page }) => {
+  await page.route('https://match.dodle.link/**', route => route.fulfill({ body: 'Match' }));
+  await page.goto('/match/index.html');
+  await expect(page).toHaveURL('https://match.dodle.link/');
+
+  await page.goto('/match/privacy.html');
+  await expect(page).toHaveURL('https://match.dodle.link/privacy.html');
 });
 
 test('the 404 page links back to search', async ({ page }) => {
