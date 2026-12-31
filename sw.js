@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'dodle-v1.4.0';
+const CACHE = 'dodle-v1.5.0';
 const SHELL = [
   './', 'index.html', 'css/styles.css', 'css/noe-pixel.css',
   'script/theme-init.js', 'script/words.js', 'script/language-menu.js', 'script/translations.js',

@@ -88,5 +88,5 @@ test('service worker activation removes obsolete caches', async () => {
   listeners.activate({ waitUntil: promise => { activation = promise; } });
   await activation;
 
-  assert.deepEqual(deleted, ['dodle-v1.3.0', 'unrelated-cache']);
+  assert.deepEqual(deleted, ['dodle-v1.3.0', 'dodle-v1.4.0', 'unrelated-cache']);
 });

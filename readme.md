@@ -1,6 +1,6 @@
-# Dodle Search v1.4.0
+# Dodle Search v1.5.0
 
-Version: `1.4.0`
+Version: `1.5.0`
 
 A minimal, distraction-free search homepage that sends queries to Google.
 
@@ -98,7 +98,7 @@ Match is hosted at `https://match.dodle.link/`. Its source and deployment workfl
 
 ## Changelog
 
-See [CHANGELOG_v1.4.0.md](doc/CHANGELOG_v1.4.0.md) for the latest release
+See [CHANGELOG_v1.5.0.md](doc/CHANGELOG_v1.5.0.md) for the latest release
 history. The [v1.0.0 changelog](doc/CHANGELOG_v1.0.0.md) covers the initial
 release.
 
