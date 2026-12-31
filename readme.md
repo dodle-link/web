@@ -2,7 +2,7 @@
 
 Version: `1.5.0`
 
-A minimal, distraction-free search homepage that sends queries to Google.
+A minimal, distraction-free search homepage with a choice of search engines.
 
 ## Repository
 
@@ -19,19 +19,19 @@ served from this repository and does not load browser assets from
 - Clean responsive layout for desktop and mobile
 - Follows the system colour scheme on the first visit (dark when there is no preference); the chosen theme is persisted in `localStorage`
 - Seven interface languages; the first visit uses the browser language and a chosen language is stored locally
-- Search settings for the search engine (Google, DuckDuckGo, Brave Search, Bing), opening results in a new or the same tab, and opt-in recent searches
+- Search settings for the search engine (Google by default, DuckDuckGo, Brave Search, or Bing), opening results in a new tab by default or the same tab, and opt-in recent searches
 - Keyboard shortcuts: `/` focuses the search field and `Esc` clears it
-- Installable with a network-first service worker (`sw.js`) that serves the cached shell when offline
+- Installable with a network-first service worker (`sw.js`) that can serve the cached shell offline after a visit
 - A shared theme toggle and footer navigation across secondary pages, and a localized `404.html`
-- Engine-aware interpretation of natural-language search filters
+- Engine-aware interpretation of natural-language search filters, with a preview and an option to search as typed
+- Image search on same.energy; non-English queries are sent to the Dodle translation API first
 - An "I'm Feeling Curious" shortcut that fills the search field with a localized prompt, drawing topic-and-pattern combinations without replacement until each language's set is exhausted
-- Search results open in a new tab
-- The local Noe pixel responds to pointer, keyboard, scroll, touch, and focus activity through a browser-side agent
-- Noe can be turned off on the homepage; the preference is stored locally, and an existing model is retained
+- The optional local Noe pixel responds to pointer, keyboard, scroll, touch, and focus activity through a browser-side agent
+- Noe is off by default and can be enabled on the homepage; the preference is stored locally, and an existing model is retained when it is turned off
 - The pixel responds to a nearby pointer, while the agent's energy affects its speed
 - A [World Ideas page](ideas/index.html) showing popular Wikipedia articles based on the previous UTC day's pageviews, fetched from Wikimedia
 - A [blog](blog/index.html) with articles about discovery
-- A [Node page](node/readme.md) for a locally stored, optionally synchronized key-value document
+- A [Node page](node/readme.md) for a browser-stored key-value document, with same-origin tab synchronization and optional peer synchronization
 
 ## Run locally
 
@@ -45,8 +45,8 @@ Then visit `http://localhost:8000/index.html`.
 
 ## Test and release
 
-Install the browser-test tools once, then run the checks before opening a pull
-request:
+Install Node.js, npm, and Python 3.10 or newer. Install the browser-test tools
+once, then run the checks before opening a pull request:
 
 ```sh
 npm ci
@@ -61,7 +61,8 @@ run tests; deployment remains independent of the local test commands.
 Spider), and the Playwright suite. The individual steps are available as
 `npm run lint`, `test:unit`, `test:python`, and `test:browser`.
 
-The Playwright suite runs in Chromium, Firefox, and WebKit and includes axe checks on the main,
+Playwright starts a local server on port `4173`; set `PLAYWRIGHT_PORT` to use
+another port. The suite runs in Chromium, Firefox, and WebKit and includes axe checks on the main,
 About, and Privacy pages in both themes. It also checks the core localized
 flows, keyboard operation, reduced motion, narrow viewports, Noe model
 recovery/state bounds, search submission, and the absence of third-party requests
