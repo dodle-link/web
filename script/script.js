@@ -31,11 +31,6 @@ const searchEngineOperators = {
   brave: { site: 'site', filetype: 'filetype', intitle: 'intitle', intext: 'inbody', exclude: '-' },
   bing: { site: 'site', filetype: 'filetype', intitle: 'intitle', intext: 'inbody', exclude: 'NOT' }
 };
-const imageSearchTerms = [
-  'image', 'images', 'picture', 'pictures', 'photo', 'photos',
-  '画像', 'イメージ', '写真', '图片', '圖片', '图像', '圖像', '照片',
-  'รูปภาพ', 'รูป', 'ภาพ', '이미지', '사진', 'bild', 'bilder', 'foto', 'fotos', 'abbildung', 'abbildungen'
-];
 const historyKey = 'dodle-history';
 const historyLimit = 8;
 
@@ -64,8 +59,11 @@ function init() {
   const searchQuery = document.querySelector('#search-query');
   const clearButton = document.querySelector('.clear-button');
   const searchButton = document.querySelector('.search-button');
-  const searchPreview = document.querySelector('.search-preview');
+  const searchPreview = document.querySelector('.search-preview-row');
   const searchPreviewQuery = searchPreview.querySelector('code');
+  const asTypedButton = document.querySelector('.search-as-typed');
+  const imageButton = document.querySelector('.image-button');
+  const recentList = document.querySelector('.recent-searches');
   const themeToggle = document.querySelector('.theme-toggle');
   const noeToggle = document.querySelector('#noe-toggle');
   const luckyButton = document.querySelector('.lucky-button');
@@ -80,6 +78,7 @@ function init() {
   const engineSummary = document.querySelector('#search-engine-summary');
   let currentLanguage = 'en';
   let hasGeneratedPrompt = false;
+  let searchAsTyped = false;
   const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   noeToggle.checked = readPreference('dodle-noe', 'off') === 'on';
@@ -146,6 +145,7 @@ function init() {
 
   function updateClearButton() {
     clearButton.classList.toggle('visible', input.value.length > 0);
+    renderRecentSearches();
   }
 
   function resizeSearchInput() {
@@ -173,10 +173,9 @@ function init() {
     const query = input.value.trim();
     const engine = selectedSearchEngine();
     const interpretedQuery = interpretQuery(input.value, currentLanguage, engine);
-    const imageQuery = getImageSearchQuery(input.value);
     const incomplete = isIncompleteOperatorQuery(query, engine);
-    searchPreview.hidden = !query || (interpretedQuery === query && !imageQuery);
-    searchPreviewQuery.textContent = imageQuery || interpretedQuery;
+    searchPreview.hidden = !query || interpretedQuery === query;
+    searchPreviewQuery.textContent = interpretedQuery;
     searchButton.disabled = incomplete;
 
     if (incomplete) {
@@ -266,6 +265,37 @@ function init() {
       return option;
     }));
     historyClear.hidden = loadHistory().length === 0;
+    renderRecentSearches();
+  }
+
+  // A textarea cannot use a datalist, so small screens get a visible list instead.
+  function renderRecentSearches() {
+    const typed = input.value.trim().toLowerCase();
+    const items = input instanceof HTMLTextAreaElement && historyToggle.checked
+      ? loadHistory().filter(item => item.toLowerCase() !== typed && item.toLowerCase().includes(typed)).slice(0, 4)
+      : [];
+    recentList.replaceChildren(...items.map(item => {
+      const entry = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item;
+      button.addEventListener('click', () => {
+        input.value = item;
+        resizeSearchInput();
+        updateClearButton();
+        updateSearchPreview();
+        input.focus();
+      });
+      entry.append(button);
+      return entry;
+    }));
+    recentList.hidden = items.length === 0;
+  }
+
+  function rememberSearch(query) {
+    if (!historyToggle.checked || !query) return;
+    savePreference(historyKey, JSON.stringify([query, ...loadHistory().filter(item => item !== query)].slice(0, historyLimit)));
+    renderHistory();
   }
 
   const storedEngine = readPreference('dodle-engine', 'google');
@@ -327,35 +357,39 @@ function init() {
     }
     searchStatus.textContent = '';
     const query = input.value.trim();
-    const imageQuery = getImageSearchQuery(query);
-    if (imageQuery) {
-      event.preventDefault();
-      const imageTab = newTabToggle.checked ? window.open('about:blank', '_blank') : null;
-      const sourceLanguage = getImageSearchSourceLanguage(query, currentLanguage);
-      translateImageQuery(imageQuery, sourceLanguage).then(translatedQuery => {
-        const searchUrl = new URL('https://same.energy/search');
-        searchUrl.searchParams.set('q', translatedQuery || imageQuery);
-        if (historyToggle.checked && query) {
-          savePreference(historyKey, JSON.stringify([query, ...loadHistory().filter(item => item !== query)].slice(0, historyLimit)));
-          renderHistory();
-        }
-        if (imageTab && !imageTab.closed) {
-          imageTab.opener = null;
-          imageTab.location.href = searchUrl.href;
-        } else {
-          window.location.assign(searchUrl.href);
-        }
-      }).catch(() => {
-        searchStatus.textContent = text().imageSearchFailed;
-        if (imageTab && !imageTab.closed) imageTab.close();
-      });
+    searchQuery.value = searchAsTyped ? query : interpretQuery(input.value, currentLanguage, selectedSearchEngine());
+    rememberSearch(query);
+  });
+  asTypedButton.addEventListener('click', () => {
+    searchAsTyped = true;
+    form.requestSubmit(searchButton);
+    searchAsTyped = false;
+  });
+
+  imageButton.hidden = false;
+  imageButton.addEventListener('click', () => {
+    const query = input.value.trim();
+    if (!query) {
+      input.focus();
       return;
     }
-    searchQuery.value = interpretQuery(input.value, currentLanguage, selectedSearchEngine());
-    if (historyToggle.checked && query) {
-      savePreference(historyKey, JSON.stringify([query, ...loadHistory().filter(item => item !== query)].slice(0, historyLimit)));
-      renderHistory();
-    }
+    searchStatus.textContent = '';
+    // Opened before the await so popup blockers still see the click.
+    const imageTab = newTabToggle.checked ? window.open('about:blank', '_blank') : null;
+    translateImageQuery(query, getImageSearchSourceLanguage(query, currentLanguage)).then(translatedQuery => {
+      const searchUrl = new URL('https://same.energy/search');
+      searchUrl.searchParams.set('q', translatedQuery);
+      rememberSearch(query);
+      if (imageTab && !imageTab.closed) {
+        imageTab.opener = null;
+        imageTab.location.href = searchUrl.href;
+      } else {
+        window.location.assign(searchUrl.href);
+      }
+    }).catch(() => {
+      searchStatus.textContent = text().imageSearchFailed;
+      if (imageTab && !imageTab.closed) imageTab.close();
+    });
   });
   input.removeAttribute('name');
   searchQuery.disabled = false;
@@ -419,54 +453,13 @@ const localizedQueryRules = {
   ]
 };
 
-const imageSearchConnectors = [
-  'of', 'the', 'a', 'an', 'for', 'in', 'with', 'de', 'du', 'des', 'la', 'le', 'les', 'un', 'une', 'pour',
-  'von', 'für', 'mit', 'der', 'die', 'das', 'ein', 'eine', 'ของ', 'ใน', 'สำหรับ', '的', '之', 'の', '용', '의'
-];
-
-function getImageSearchQuery(value) {
-  let query = value.trim();
-  const terms = [...new Set(imageSearchTerms)].sort((left, right) => right.length - left.length);
-  let foundImageTerm = false;
-
-  for (const term of terms) {
-    const expression = /^[a-z]+$/i.test(term)
-      ? new RegExp(`(^|[^\\p{L}\\p{N}])${term}(?=$|[^\\p{L}\\p{N}])`, 'giu')
-      : new RegExp(term, 'giu');
-    query = query.replace(expression, (match, prefix = '') => {
-      foundImageTerm = true;
-      return prefix ? ' ' : '';
-    });
-  }
-
-  if (!foundImageTerm) return null;
-  query = query.replace(/^[\s:,-]+|[\s:,-]+$/g, '').replace(/\s+/g, ' ');
-  let removedConnector = true;
-  while (removedConnector) {
-    removedConnector = false;
-    for (const connector of imageSearchConnectors) {
-      const expression = /^[a-zÀ-ÿ]+$/i.test(connector)
-        ? new RegExp(`^${connector}(?=$|[^\\p{L}\\p{N}])\\s*`, 'iu')
-        : new RegExp(`^${connector}\\s*`, 'u');
-      const updatedQuery = query.replace(expression, '');
-      if (updatedQuery !== query) {
-        query = updatedQuery.trim();
-        removedConnector = true;
-        break;
-      }
-    }
-  }
-  return query.replace(/[の的]+$/u, '').trim();
-}
-
 function getImageSearchSourceLanguage(value, selectedLanguage) {
   if (/[\u0E00-\u0E7F]/u.test(value)) return 'th';
   if (/[\uAC00-\uD7AF]/u.test(value)) return 'ko';
   if (/[\u3040-\u30FF]/u.test(value) || /画像|イメージ|写真/u.test(value)) return 'ja';
   if (/图片|圖片|图像|圖像|照片/u.test(value)) return 'zh';
   if (/[\u3400-\u9FFF]/u.test(value)) return selectedLanguage === 'ja' ? 'ja' : 'zh';
-  if (/\b(?:bild|bilder|von|für)\b/iu.test(value)) return 'de';
-  if (/\b(?:de|du|des|pour|avec)\b/iu.test(value)) return 'fr';
+  if (['ja', 'zh', 'th', 'ko'].includes(selectedLanguage) && /^[\x20-\x7E\s]+$/.test(value)) return 'en';
   return selectedLanguage;
 }
 
@@ -489,7 +482,7 @@ function interpretQuery(value, language = 'en', engine = 'google') {
   if (!query) return query;
 
   // drop conversational wrappers so the rest of the operators can match cleanly
-  query = query.replace(/^(?:please\s+)?(?:can you\s+)?(?:search for|look up|find me|find|show me|tell me about)\s+/gi, '');
+  query = query.replace(/^(?:please\s+)?(?:can you\s+)?search for\s+/i, '');
   query = query.replace(/\bexact phrase\s+(.+)$/i, (_, phrase) => `"${phrase.replace(/^["']|["']$/g, '')}"`);
 
   if (/["']/.test(query)) {
@@ -522,8 +515,7 @@ function interpretQuery(value, language = 'en', engine = 'google') {
   query = query.replace(/\bbefore\s+(\d{4})\b/gi, 'before:$1-01-01');
 
   query = query.replace(/\b(?:without|excluding|except)\s+([\w-]+)\b/gi, '-$1');
-  query = query.replace(/\bdefine\s+([\w\s]+)$/gi, 'define:$1');
-  query = query.replace(/\s+or\s+/gi, ' OR ');
+  query = query.replace(/^define\s+([\p{L}\p{N}_-]+)$/iu, 'define:$1');
 
   return adaptQueryForEngine(query.replace(/\s+/g, ' ').trim(), engine);
 }

@@ -55,6 +55,7 @@
     <main class="main-content">
       <section class="search-stage" aria-labelledby="page-title">
         <h1 id="page-title">dodle</h1>
+        <p class="tagline" data-i18n="tagline">A less distracting way to search</p>
         <form class="search-form" id="search-form" action="https://www.google.com/search" method="get" target="_blank" rel="noopener noreferrer" role="search">
           <label class="sr-only" for="search-input" data-i18n="searchLabel">Search the web</label>
           <input id="search-input" name="q" type="search" maxlength="500" placeholder="Search the web" autocomplete="off" spellcheck="false" list="search-history" />
@@ -62,9 +63,14 @@
           <input id="search-query" type="hidden" name="q" disabled />
           <button class="clear-button" type="button" aria-label="Clear search">×</button>
         </form>
-        <p class="search-preview" hidden><span data-i18n="searchingLabel">Searching:</span> <code></code></p>
+        <ul class="recent-searches" aria-label="Recent searches" data-i18n-aria="recentSearches" hidden></ul>
+        <div class="search-preview-row" hidden>
+          <p class="search-preview"><span data-i18n="searchingLabel">Searching:</span> <code></code></p>
+          <button class="search-as-typed" type="button" data-i18n="searchAsTyped">Search as typed</button>
+        </div>
         <div class="search-actions">
           <button class="search-button" form="search-form" type="submit" data-i18n="searchButton">Search</button>
+          <button class="image-button" type="button" title="same.energy" data-i18n="imagesButton" hidden>Images</button>
           <button class="lucky-button" type="button" data-i18n="curiousButton">I'm Feeling Curious</button>
         </div>
         <p class="search-status" aria-live="polite" aria-atomic="true"></p>

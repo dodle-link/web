@@ -388,6 +388,46 @@ test('mobile search textarea wraps and submits on Enter', async ({ page }) => {
   await expect(page.locator('#search-form')).toHaveAttribute('data-submitted', 'true');
 });
 
+test('image search happens only from the Images button', async ({ page, context }) => {
+  await context.route('https://same.energy/**', route => route.fulfill({ body: 'Images' }));
+  await page.locator('#search-input').fill('docker image');
+  await expect(page.locator('.search-preview')).toBeHidden();
+  const [results] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: 'Images', exact: true }).click()
+  ]);
+  await results.waitForURL('https://same.energy/**');
+  expect(new URL(results.url()).searchParams.get('q')).toBe('docker image');
+});
+
+test('Search as typed skips query rewriting once', async ({ page }) => {
+  await page.locator('#search-form').evaluate(form => {
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      window.submittedQuery = form.elements.q.value;
+    });
+  });
+  await page.locator('#search-input').fill('research pdf');
+  await page.getByRole('button', { name: 'Search as typed' }).click();
+  expect(await page.evaluate(() => window.submittedQuery)).toBe('research pdf');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  expect(await page.evaluate(() => window.submittedQuery)).toBe('research filetype:pdf');
+});
+
+test('small screens list recent searches', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.evaluate(() => {
+    localStorage.setItem('dodle-history-on', 'on');
+    localStorage.setItem('dodle-history', JSON.stringify(['climate report', 'street art']));
+  });
+  await page.reload();
+  const input = page.locator('#search-input');
+  await input.fill('clim');
+  await expect(page.getByRole('button', { name: 'street art' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'climate report' }).click();
+  await expect(input).toHaveValue('climate report');
+});
+
 test('reduced motion disables decorative animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const duration = await page.locator('#page-title').evaluate(element =>

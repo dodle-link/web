@@ -46,6 +46,18 @@ for (const [language, message] of Object.entries({
     window.dodleTranslations[language].imageSearchFailed = message;
 }
 
+for (const [language, entries] of Object.entries({
+    en: { tagline: 'A less distracting way to search', imagesButton: 'Images', searchAsTyped: 'Search as typed', recentSearches: 'Recent searches' },
+    ja: { tagline: '気を散らさない検索', imagesButton: '画像', searchAsTyped: '入力どおりに検索', recentSearches: '最近の検索' },
+    zh: { tagline: '少一些干扰的搜索方式', imagesButton: '图片', searchAsTyped: '按原文搜索', recentSearches: '最近的搜索' },
+    th: { tagline: 'ค้นหาแบบมีสิ่งรบกวนน้อยลง', imagesButton: 'รูปภาพ', searchAsTyped: 'ค้นหาตามที่พิมพ์', recentSearches: 'การค้นหาล่าสุด' },
+    ko: { tagline: '방해 요소가 적은 검색', imagesButton: '이미지', searchAsTyped: '입력한 그대로 검색', recentSearches: '최근 검색' },
+    fr: { tagline: 'Une recherche moins distrayante', imagesButton: 'Images', searchAsTyped: 'Rechercher tel quel', recentSearches: 'Recherches récentes' },
+    de: { tagline: 'Suchen mit weniger Ablenkung', imagesButton: 'Bilder', searchAsTyped: 'Wie eingegeben suchen', recentSearches: 'Letzte Suchen' }
+})) {
+    Object.assign(window.dodleTranslations[language], entries);
+}
+
 for (const [language, label] of Object.entries({
     en: 'Match', ja: '出会い', zh: '配对', th: 'จับคู่', ko: '매치', fr: 'Rencontres', de: 'Kennenlernen'
 })) {

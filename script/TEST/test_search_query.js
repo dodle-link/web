@@ -153,21 +153,10 @@ test('localizes site and exclusion phrasing with non-Latin search terms', () => 
   }
 });
 
-test('extracts image-search subjects from supported image terms', () => {
-  const examples = [
-    ['image of human', 'human'],
-    ['photos of mountain lake', 'mountain lake'],
-    ['รูปของมนุษย์', 'มนุษย์'],
-    ['ภาพแมว', 'แมว'],
-    ['人間の画像', '人間'],
-    ['人的照片', '人']
-  ];
-
-  for (const [input, expected] of examples) {
-    assert.equal(context.getImageSearchQuery(input), expected, input);
+test('leaves ordinary questions and phrases unchanged', () => {
+  for (const query of ['docker image', 'how to define a function', 'find my iphone', 'tea or coffee', 'to be or not to be']) {
+    assert.equal(context.interpretQuery(query), query, query);
   }
-  assert.equal(context.getImageSearchQuery('imagination'), null);
-  assert.equal(context.getImageSearchQuery('human portrait'), null);
 });
 
 test('detects the source language for image search subjects', () => {
@@ -177,8 +166,8 @@ test('detects the source language for image search subjects', () => {
     ['人間の画像', 'en', 'ja'],
     ['图片 人物', 'en', 'zh'],
     ['image of 猫', 'en', 'zh'],
-    ['photo de chat', 'en', 'fr'],
-    ['Bild von Mensch', 'en', 'de'],
+    ['Rio de Janeiro', 'en', 'en'],
+    ['docker', 'th', 'en'],
     ['photo de chat', 'fr', 'fr'],
     ['image of human', 'en', 'en']
   ];
