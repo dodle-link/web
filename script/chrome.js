@@ -19,8 +19,17 @@
     return labels[root.lang] || labels.en;
   }
 
+  function updateMatchLinks() {
+    document.querySelectorAll('a[href^="https://match.dodle.link/"]').forEach(element => {
+      const url = new URL(element.href);
+      url.searchParams.set('lang', root.lang);
+      element.href = url.toString();
+    });
+  }
+
   function render() {
     const text = currentLabels();
+    updateMatchLinks();
     document.querySelectorAll('[data-chrome-label]').forEach(element => {
       element.textContent = text[element.dataset.chromeLabel];
     });

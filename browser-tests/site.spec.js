@@ -168,9 +168,11 @@ test('Match is a header button and a plain footer link', async ({ page }) => {
     const headerLink = page.locator('header').getByRole('link', { name: 'Match' });
     const footerLink = page.locator('footer').getByRole('link', { name: 'Match' });
     expect(await headerLink.evaluate(link => new URL(link.href).origin)).toBe('https://match.dodle.link');
+    expect(await headerLink.evaluate(link => new URL(link.href).searchParams.get('lang'))).toBe('en');
     await expect(headerLink).toBeVisible();
     await expect(headerLink).toHaveCSS('border-radius', '6px');
     expect(await footerLink.evaluate(link => new URL(link.href).origin)).toBe('https://match.dodle.link');
+    expect(await footerLink.evaluate(link => new URL(link.href).searchParams.get('lang'))).toBe('en');
     await expect(footerLink).toBeVisible();
     await expect(footerLink).not.toHaveCSS('border-radius', '6px');
   }
@@ -187,10 +189,14 @@ test('Match links are translated with the selected language', async ({ page }) =
     await page.locator(`.language-menu [data-language="${language}"]`).click();
     await expect(page.locator('header .match-link')).toHaveText(label);
     await expect(page.locator('footer').getByRole('link', { name: label })).toBeVisible();
+    await expect(page.locator('header .match-link')).toHaveAttribute('href', `https://match.dodle.link/?lang=${language}`);
+    await expect(page.locator('footer').getByRole('link', { name: label })).toHaveAttribute('href', `https://match.dodle.link/?lang=${language}`);
 
     await page.goto('/about.html');
     await expect(page.locator('header .match-link')).toHaveText(label);
     await expect(page.locator('footer').getByRole('link', { name: label })).toBeVisible();
+    await expect(page.locator('header .match-link')).toHaveAttribute('href', `https://match.dodle.link/?lang=${language}`);
+    await expect(page.locator('footer').getByRole('link', { name: label })).toHaveAttribute('href', `https://match.dodle.link/?lang=${language}`);
   }
 });
 
